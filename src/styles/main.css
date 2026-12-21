@@ -141,6 +141,7 @@ header.site .brand:hover .brand-logo {
 }
 
 header.site .brand span {
+  margin-left: -9px; /* « Prep'Up » est un seul mot : pas d'espace du flex ici */
   background: var(--grad);
   -webkit-background-clip: text;
   background-clip: text;
@@ -652,13 +653,20 @@ p.subtitle {
 /* ---------- calculator tabs ---------- */
 .calc-tabs { display: flex; gap: 8px; margin: 6px 0 18px; }
 .calc-tabs button {
-  flex: 1; padding: 11px 14px; font: inherit; font-weight: 600;
+  flex: 1; min-width: 0; padding: 11px 14px; font: inherit; font-weight: 600;
   color: var(--text-dim); background: var(--input-bg);
   border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
   transition: color .2s, border-color .2s, background .2s;
 }
 .calc-tabs button:hover { color: var(--text); }
 .calc-tabs button.active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media (max-width: 360px) {
+  .calc-tabs button { padding: 10px 6px; font-size: 0.85rem; }
+}
+.tab-panel input.invalid {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent);
+}
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
@@ -1047,6 +1055,12 @@ p.subtitle {
   transition: background 0.15s ease;
 }
 .res-item:last-child { border-bottom: none; }
+/* Sur grand écran le titre passe à la ligne, pas l'étoile. */
+@media (min-width: 761px) {
+  .res-item.live { flex-wrap: nowrap; }
+  .res-item.live .res-name { flex: 1 1 auto; }
+  .res-item.live .res-meta { flex: 0 1 auto; max-width: 45%; }
+}
 .res-item .res-name { color: var(--text-dim); min-width: 0; overflow-wrap: anywhere; }
 .res-item.live { cursor: pointer; }
 .res-item.live .res-name { color: var(--text); }
@@ -1308,6 +1322,7 @@ button.submit-btn { border: none; cursor: pointer; }
   color: var(--text-dim);
 }
 .submit-field input[type='text'],
+.submit-field input[type='date'],
 .submit-field input[type='file'],
 .submit-field select {
   font: inherit;

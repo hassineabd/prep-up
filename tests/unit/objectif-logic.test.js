@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import coefficients from '../../src/data/coefficients.json' with { type: 'json' };
+import distribution2020 from '../../src/data/distribution_moyennes_2020_simulee.json' with { type: 'json' };
 import distribution2025 from '../../src/data/distribution_moyennes_2025.json' with { type: 'json' };
 import rangsData from '../../src/data/rangs_2024_capacites_2025.json' with { type: 'json' };
 import { estimateRankValue } from '../../src/lib/rank.js';
-import { computeObjectif, moyenneForRank, schoolOptions } from '../../src/lib/objectif-logic.js';
+import { computeObjectif, moyenneForRank, rangAViser, schoolOptions } from '../../src/lib/objectif-logic.js';
 
 describe('schoolOptions', () => {
   it('returns open programmes with resolved rank for MP', () => {
@@ -73,5 +74,21 @@ describe('moyenneForRank round-trip', () => {
     const moyenne = moyenneForRank(target, 'MP', distribution2025);
     if (moyenne == null) return;
     expect(estimateRankValue(moyenne, 'MP', distribution2025)).toBeLessThanOrEqual(target);
+  });
+});
+
+describe('écoles proposées en session 2020', () => {
+  it('aucune n’aboutit à « rang hors des classés »', () => {
+    let plafonnees = 0;
+    for (const [filiere, track] of [['MP', 'MP'], ['PC', 'PC'], ['T', 'PT'], ['BG', 'BG']]) {
+      const { matieres, total } = coefficients.filieres[filiere];
+      for (const ecole of schoolOptions(rangsData.programmes, track, '2020')) {
+        const targetRank = rangAViser(ecole.rang, filiere, distribution2020);
+        if (targetRank !== ecole.rang) plafonnees += 1;
+        const res = computeObjectif({ filiere, targetRank, notes: {}, matieres, total, distribution: distribution2020 });
+        expect(res.status, `${filiere} ${ecole.spec}`).not.toBe('beyond-classes');
+      }
+    }
+    expect(plafonnees).toBeGreaterThan(0);
   });
 });

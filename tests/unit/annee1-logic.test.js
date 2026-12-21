@@ -6,6 +6,7 @@ import {
   computeAnnual,
   computeSemester,
   effectiveMoy,
+  fmt,
   moyFromComponents,
   PONDERATION,
   resoudreAvecTp,
@@ -117,5 +118,22 @@ describe('TP du semestre 2', () => {
       .map((texte) => JSON.parse(texte));
     expect(annotees.length).toBeGreaterThan(0);
     for (const matiere of annotees) expect(matiere.tpSemestre, matiere.nom).toBe(2);
+  });
+});
+
+describe('note demandée', () => {
+  const matieres = [{ nom: 'A' }, { nom: 'B' }, { nom: 'C' }];
+  const coefs = { A: 4, B: 3, C: 3 };
+
+  it('saisie telle qu’affichée, elle atteint la visée', () => {
+    for (let visee = 8; visee <= 18; visee += 0.25) {
+      for (const connue of [7.25, 10, 11.5, 13.75, 16.2]) {
+        const lignes = (reste) => (m) => ({ coef: coefs[m.nom], moy: m.nom === 'A' ? connue : reste });
+        const demande = computeSemester(matieres, lignes(null), visee);
+        if (demande.verdict !== 'need') continue;
+        expect(demande.needed).toBe(Number(fmt(demande.needed)));
+        expect(computeSemester(matieres, lignes(demande.needed), visee).verdict, `${visee} / ${connue}`).toBe('reached');
+      }
+    }
   });
 });

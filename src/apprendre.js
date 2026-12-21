@@ -4,6 +4,7 @@
 // Ce que la personne note reste dans son navigateur (localStorage) ; si le
 // stockage est bloqué, la page marche quand même et oublie au rechargement.
 
+import { garderLeFocus } from './lib/focus.js';
 import { morceaux, t } from './lib/apprendre-i18n.js';
 import {
   QUESTIONS,
@@ -231,11 +232,18 @@ function sauverPlan() {
   ecrire(CLE_PLAN, JSON.stringify(notions));
 }
 
+// Un autre onglet a pu changer le plan : on repart de ce qui est enregistré
+// avant d'y toucher.
+function relirePlan() {
+  if (stockageOk) notions = notionsValides(lireJson(CLE_PLAN));
+}
+
 function nouvelId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
 function basculer(id, j) {
+  relirePlan();
   notions = basculerRevision(notions, id, j);
   sauverPlan();
   rendrePlan();
@@ -257,7 +265,8 @@ function caseRevision(notion, r, aujourdhui) {
   return label;
 }
 
-function rendrePlan() {
+function rendrePlan() { garderLeFocus([planAujourdhui, planListe], dessinerPlan); }
+function dessinerPlan() {
   const aujourdhui = dateDuJour();
 
   planErreur.hidden = !erreurPlan;
@@ -308,6 +317,7 @@ function rendrePlan() {
     suppr.setAttribute('aria-label', `${tr('plan.supprimer')} : ${n.nom}`);
     suppr.addEventListener('click', () => {
       if (!window.confirm(tr('plan.confirmer', { nom: n.nom }))) return;
+      relirePlan();
       notions = notions.filter((x) => x.id !== n.id);
       sauverPlan();
       rendrePlan();
@@ -320,9 +330,22 @@ function rendrePlan() {
   }
 }
 
-planDate.value = dateDuJour();
+let dateProposee = dateDuJour();
+planDate.value = dateProposee;
+// La date proposée suit le jour tant que personne ne l'a changée.
+function rafraichirDate() {
+  const jour = dateDuJour();
+  if (planDate.value === dateProposee) planDate.value = jour;
+  dateProposee = jour;
+}
+window.addEventListener('storage', (e) => {
+  if (e.key !== CLE_PLAN) return;
+  relirePlan();
+  rendrePlan();
+});
 planForm.addEventListener('submit', (e) => {
   e.preventDefault();
+  rafraichirDate();
   const res = nouvelleNotion(planNom.value, planDate.value, nouvelId());
   if (!res.ok) {
     erreurPlan = res.raison === 'nom' ? 'plan.erreur.nom' : 'plan.erreur.date';
@@ -331,6 +354,7 @@ planForm.addEventListener('submit', (e) => {
     return;
   }
   erreurPlan = null;
+  relirePlan();
   notions = [...notions, res.notion];
   sauverPlan();
   planNom.value = '';
@@ -345,7 +369,9 @@ planNom.addEventListener('input', () => {
 
 // Page laissée ouverte pendant la nuit : « à réviser aujourd'hui » suit la date.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') rendrePlan();
+  if (document.visibilityState !== 'visible') return;
+  rafraichirDate();
+  rendrePlan();
 });
 
 // ---------------------------------------------------------------------------

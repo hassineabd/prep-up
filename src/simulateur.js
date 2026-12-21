@@ -1,5 +1,6 @@
 // Simulateur de rang : "avec mon rang, quelles filières ?"
 // Uses Prep'Up's own data: rangs 2024 (min/max admitted) + capacités 2025.
+import { garderLeFocus } from './lib/focus.js';
 import data from './data/rangs_2024_capacites_2025.json' with { type: 'json' };
 import { iconEl } from './icons.js';
 import {
@@ -74,7 +75,8 @@ function formatMeta(r) {
 }
 
 // ---- build the controls once ----
-function buildControls() {
+function buildControls() { garderLeFocus([elControls], dessinerControles); }
+function dessinerControles() {
   elControls.innerHTML = '';
 
   // Track buttons
@@ -287,8 +289,7 @@ function renderList() {
     add.addEventListener('click', () => {
       if (inWishlist(r)) state.wishlist = state.wishlist.filter((w) => !(w.inst === r.inst && w.spec === r.spec));
       else state.wishlist.push({ inst: r.inst, spec: r.spec });
-      renderList();
-      renderWishlist();
+      garderLeFocus([elList], () => { renderList(); renderWishlist(); });
     });
 
     item.appendChild(badge);
@@ -323,8 +324,7 @@ function renderWishlist() {
     b.addEventListener('click', () => {
       const i = parseInt(b.dataset.i, 10);
       state.wishlist.splice(i, 1);
-      renderList();
-      renderWishlist();
+      garderLeFocus([elWishlist], () => { renderList(); renderWishlist(); });
     });
   });
   elWishlist.querySelectorAll('.wl-mv').forEach((b) => {
@@ -334,7 +334,7 @@ function renderWishlist() {
       if (j < 0 || j >= state.wishlist.length) return;
       const arr = state.wishlist;
       [arr[i], arr[j]] = [arr[j], arr[i]];
-      renderWishlist();
+      garderLeFocus([elWishlist], renderWishlist);
     });
   });
 }
@@ -392,6 +392,12 @@ function init() {
   elWishlist = q('sim-wishlist');
   if (!elControls) return;
   document.addEventListener('click', closeAllDropdowns);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !_openDD) return;
+    const bouton = _openDD.querySelector('.sim-dd-btn');
+    closeAllDropdowns();
+    bouton?.focus();
+  });
   setupTabs();
   const goBtn = document.getElementById('go-simulateur');
   if (goBtn) goBtn.addEventListener('click', () => {

@@ -82,3 +82,10 @@ describe('smallestNoteReaching', () => {
     expect(note % 0.25).toBe(0);
   });
 });
+
+describe('bonus sur une feuille vide', () => {
+  it('n’ajoute rien tant qu’aucune note n’est saisie', () => {
+    const { matieres, total } = coefficients.filieres.MP;
+    expect(computeScore({}, matieres, total, true).score).toBe(0);
+  });
+});

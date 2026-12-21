@@ -63,7 +63,7 @@ export function computeScore(notes, matieres, total, bonus = false) {
       hasAnyNote = true;
     }
   }
-  if (bonus) score += 15;
+  if (bonus && hasAnyNote) score += 15;
   const max = total * 20;
   const moyenne = hasAnyNote ? score / total : null;
   return { score, max, moyenne, hasAnyNote };

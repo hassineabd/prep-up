@@ -87,7 +87,11 @@ export function computeSemester(matieres, getRow, target) {
       needed = (target * totalCoef - weighted) / blankCoef;
       if (needed > 20 + 1e-9) verdict = 'impossible';
       else if (needed <= 1e-9) verdict = 'secured';
-      else verdict = 'need';
+      else {
+        verdict = 'need';
+        // rounded up: typing the displayed figure has to reach the target
+        needed = Math.ceil(needed * 100 - 1e-6) / 100;
+      }
     }
   }
   return { rows, moyenne, coefSum, blankCoef, totalCoef, needed, verdict };

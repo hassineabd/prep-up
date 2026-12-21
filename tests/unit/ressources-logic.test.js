@@ -194,3 +194,17 @@ describe('sectionsToutes', () => {
     expect(sectionsToutes({ MP: { '1ère année': [{ matiere: 'X' }] } })).toEqual([]);
   });
 });
+
+describe('validateProposal : le fichier', () => {
+  const fichier = (name, type) => [{ name, type }];
+
+  it('refuse autre chose qu’un PDF', () => {
+    expect(validateProposal('', fichier('notes.txt', 'text/plain')).reason).toBe('not-pdf');
+    expect(validateProposal('https://a.com/x', fichier('photo.jpg', 'image/jpeg')).reason).toBe('not-pdf');
+  });
+
+  it('accepte un PDF, même sans type annoncé par le téléphone', () => {
+    expect(validateProposal('', fichier('cours.pdf', 'application/pdf')).ok).toBe(true);
+    expect(validateProposal('', fichier('COURS.PDF', '')).ok).toBe(true);
+  });
+});
