@@ -4,13 +4,17 @@
     { "source": "/ressources", "destination": "/ressources.html" },
     { "source": "/places-2026", "destination": "/places-2026.html" },
     { "source": "/chapitres-concours", "destination": "/chapitres-concours.html" },
-    { "source": "/apprendre-a-apprendre", "destination": "/apprendre-a-apprendre.html" }
+    { "source": "/apprendre-a-apprendre", "destination": "/apprendre-a-apprendre.html" },
+    { "source": "/confidentialite", "destination": "/confidentialite.html" },
+    { "source": "/mentions-legales", "destination": "/mentions-legales.html" }
   ],
   "redirects": [
     { "source": "/calculateur.html", "destination": "/calculateur", "permanent": true },
     { "source": "/ressources.html", "destination": "/ressources", "permanent": true },
     { "source": "/places-2026.html", "destination": "/places-2026", "permanent": true },
     { "source": "/chapitres-concours.html", "destination": "/chapitres-concours", "permanent": true },
-    { "source": "/apprendre-a-apprendre.html", "destination": "/apprendre-a-apprendre", "permanent": true }
+    { "source": "/apprendre-a-apprendre.html", "destination": "/apprendre-a-apprendre", "permanent": true },
+    { "source": "/confidentialite.html", "destination": "/confidentialite", "permanent": true },
+    { "source": "/mentions-legales.html", "destination": "/mentions-legales", "permanent": true }
   ]
 }

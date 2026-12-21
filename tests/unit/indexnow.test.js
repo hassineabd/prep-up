@@ -18,7 +18,7 @@ describe('IndexNow', () => {
   it('reads every page of the sitemap', () => {
     expect(sitemap).toContain(`${S}/`);
     expect(sitemap).toContain(`${S}/apprendre-a-apprendre`);
-    expect(sitemap).toHaveLength(6);
+    expect(sitemap).toHaveLength(8);
   });
 
   it('maps each page file to its own URL', () => {

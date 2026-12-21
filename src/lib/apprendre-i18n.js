@@ -173,6 +173,8 @@ export const TEXTES = {
     'pied.chapitres': 'Chapitres du concours',
     'pied.apprendre': 'Apprendre à apprendre',
     'pied.contact': 'Contact',
+    'pied.confidentialite': 'Confidentialité',
+    'pied.mentions': 'Mentions légales',
     'pied.note': 'Des méthodes d\'apprentissage adaptées à la prépa.',
   },
 
@@ -340,6 +342,8 @@ export const TEXTES = {
     'pied.chapitres': 'فصول المناظرة',
     'pied.apprendre': 'تعلّم كيف تتعلّم',
     'pied.contact': 'اتصل بنا',
+    'pied.confidentialite': 'سياسة الخصوصية',
+    'pied.mentions': 'الإشعارات القانونية',
     'pied.note': 'طرق تعلّم مكيّفة للأقسام التحضيرية.',
   },
 };
