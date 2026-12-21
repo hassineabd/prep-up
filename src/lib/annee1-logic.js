@@ -30,6 +30,31 @@ export function moyFromComponents(row) {
   return { moy: sum / weight, partial: filled < parts.length, filled, total: parts.length };
 }
 
+/**
+ * Storage key of the hand-typed average of the *other* semester. It is one per
+ * semester and per filière: a S2 average must never come back as a S1 one.
+ */
+export function cleAutreSemestre(semestre, filiere) {
+  return `${semestre === 'S1' ? 'S2' : 'S1'}|${filiere}`;
+}
+
+/** A TP marked `tpSemestre: 2` is not held yet in S1: unchecked there. */
+export function avecTpParDefaut(matiere, semestre) {
+  return Boolean(matiere.tp) && !(matiere.tpSemestre === 2 && semestre === 'S1');
+}
+
+/**
+ * The "avec TP" state of a row. A box the student ticked wins. Older visits
+ * saved `true` without any choice: that default is dropped unless a TP mark
+ * was typed.
+ */
+export function resoudreAvecTp(row, matiere, semestre) {
+  const parDefaut = avecTpParDefaut(matiere, semestre);
+  if (typeof row.avecTP !== 'boolean') return parDefaut;
+  if (row.avecTP && !parDefaut && !row.tpChoisi && num(row.tp) == null) return false;
+  return row.avecTP;
+}
+
 export function effectiveMoy(row) {
   if (row.detail) return moyFromComponents(row).moy;
   return num(row.moy);

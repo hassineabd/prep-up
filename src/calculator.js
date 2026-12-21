@@ -209,6 +209,7 @@ function updateScore() {
   rankTitleEl.textContent = `Rang estimé - session ${yearInfo.label}${yearInfo.suffix}`;
 
   if (!hasAnyNote) {
+    window.__prepupRank = null; // nothing to pass on: don't leave the last estimate behind
     rankValueEl.textContent = '-';
     rankSubEl.textContent = 'Entre tes notes pour voir une estimation';
     state.reachRows = [];
@@ -226,6 +227,7 @@ function updateScore() {
     rankSubEl.textContent = '';
     renderReachability(estimate.rank, state.filiere, yearInfo.label);
   } else {
+    window.__prepupRank = null;
     rankValueEl.textContent = '-';
     rankSubEl.textContent = 'Pas de données pour cette filière/année';
     state.reachRows = [];

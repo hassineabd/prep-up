@@ -26,6 +26,8 @@ const state = {
   track: 'MP',
   year: '2024', // ranks reference year: '2024' | '2025'
   rank: null,
+  rankTyped: false,  // the student typed the rank themselves
+  lastCalc: null,    // last calculator result taken over ("MP|273")
   tier: 'accessibles', // all | accessibles | sur | probable | impossible
   inst: 'all',
   sort: 'proximite', // proximite | places | nom
@@ -107,6 +109,7 @@ function buildControls() {
   rankInput.addEventListener('input', () => {
     const v = parseInt(rankInput.value, 10);
     state.rank = (!isNaN(v) && v > 0) ? v : null;
+    state.rankTyped = state.rank != null;
     render();
   });
   rankWrap.appendChild(rankLabel);
@@ -306,7 +309,7 @@ function renderWishlist() {
   let html = '<div class="sim-wishlist-title">Mes vœux (dans l\'ordre)</div><ol class="sim-wishlist">';
   state.wishlist.forEach((w, i) => {
     const p = PROGRAMMES.find((x) => x.inst === w.inst && x.spec === w.spec);
-    const r = p ? computeRow(p) : { cap: 0 };
+    const r = p ? computeSimRow(p, state.track, state.year, state.rank) : { cap: 0 };
     covered += r.cap;
     html += `<li><span class="wl-order">${i + 1}</span><span class="wl-name">${shortInst(w.inst)} - ${w.spec}</span><span class="wl-meta">${p ? formatMeta(r) : '-'}</span>` +
             `<span class="wl-actions"><span class="wl-moves"><button class="wl-mv" data-dir="up" data-i="${i}" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>` +
@@ -358,13 +361,28 @@ function setupTabs() {
   });
 }
 
+// The calculator's rank and filière always travel together: a rank only means
+// something in the filière it was computed for.
+function applyCalculatorRank(info) {
+  state.rank = info.rank;
+  state.rankTyped = false;
+  const track = info.filiere === 'T' ? 'PT' : info.filiere;
+  // another filière has other schools: a kept one would leave the list empty
+  if (track !== state.track) state.inst = 'all';
+  state.track = track;
+  state.lastCalc = `${info.filiere}|${info.rank}`;
+}
+
 function autofillFromCalculator() {
   const info = window.__prepupRank;
-  if (info && typeof info.rank === 'number') {
-    // only overwrite if the user hasn't typed their own rank yet
-    if (state.rank == null) state.rank = info.rank;
-    if (info.filiere) state.track = info.filiere === 'T' ? 'PT' : info.filiere;
-  }
+  // null: the calculator no longer has a result (notes erased). Drop the rank
+  // it had given, keep one the student typed.
+  if (info === null && !state.rankTyped) state.rank = state.lastCalc = null;
+  if (!info || typeof info.rank !== 'number') return;
+  // an empty field is filled again; otherwise only by a new result, and never
+  // over a rank the student typed
+  if (state.rank != null && (state.rankTyped || state.lastCalc === `${info.filiere}|${info.rank}`)) return;
+  applyCalculatorRank(info);
 }
 
 function init() {
@@ -378,10 +396,8 @@ function init() {
   const goBtn = document.getElementById('go-simulateur');
   if (goBtn) goBtn.addEventListener('click', () => {
     const info = window.__prepupRank;
-    if (info && typeof info.rank === 'number') {
-      state.rank = info.rank; // force the freshly calculated rank (overwrite)
-      if (info.filiere) state.track = info.filiere === 'T' ? 'PT' : info.filiere;
-    }
+    // explicit click: the calculated rank wins, even over a typed one
+    if (info && typeof info.rank === 'number') applyCalculatorRank(info);
     const rangTab = document.querySelector('#calc-tabs button[data-tab="rang"]');
     if (rangTab) rangTab.click();
   });

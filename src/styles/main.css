@@ -135,6 +135,7 @@ header.site .brand {
   box-shadow: 0 4px 14px color-mix(in srgb, var(--violet) 45%, transparent);
   transition: transform 0.25s ease;
 }
+[dir="rtl"] header.site .brand { direction: ltr; }
 header.site .brand:hover .brand-logo {
   transform: rotate(-8deg) scale(1.1);
 }
@@ -1602,6 +1603,18 @@ button.submit-btn { border: none; cursor: pointer; }
 .float-card:nth-child(2) { top: 32%; right: 0; z-index: 3; animation: floatB 7.5s ease-in-out infinite alternate; animation-delay: -2s; }
 .float-card:nth-child(3) { top: 44%; left: 0; z-index: 2; animation: floatD 7s ease-in-out infinite alternate; animation-delay: -1s; }
 .float-card:nth-child(4) { bottom: 6%; right: 4%; z-index: 1; animation: floatC 8.5s ease-in-out infinite alternate; animation-delay: -4s; }
+
+/* Au-dessus du mobile, deux cartes d'une même hauteur se partagent la colonne :
+   sans plafond, leur texte les élargit jusqu'à se recouvrir. */
+@media (min-width: 761px) {
+  .float-card { max-width: min(230px, 48%); }
+}
+/* Colonne étroite : le texte passe sur plus de lignes, il faut plus de hauteur. */
+@media (min-width: 761px) and (max-width: 899px) {
+  .hero-visual { min-height: 470px; }
+  .float-card { padding: 14px; }
+  .float-card .fc-value { font-size: 1.25rem; white-space: nowrap; }
+}
 
 @keyframes floatA {
   from { transform: translateY(0) rotate(-3deg); }

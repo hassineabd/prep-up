@@ -13,3 +13,9 @@ export function endpointAjax(email = CONTACT_EMAIL) {
 export function endpointPost(email = CONTACT_EMAIL) {
   return `https://formsubmit.co/${encodeURIComponent(email)}`;
 }
+
+// FormSubmit peut refuser un message tout en répondant HTTP 200, avec `success`
+// en chaîne de caractères ("false") plutôt qu'en booléen.
+export function envoiRefuse(payload) {
+  return !!payload && String(payload.success) === 'false';
+}

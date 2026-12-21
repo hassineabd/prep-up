@@ -13,7 +13,8 @@
 // « Une idée ? » à côté d'eux.
 
 import { iconEl } from './icons.js';
-import { endpointAjax } from './lib/contact.js';
+import { endpointAjax, envoiRefuse } from './lib/contact.js';
+import { fermerSurLeFond } from './lib/dialog.js';
 import {
   MAX_MESSAGE,
   TYPES,
@@ -53,6 +54,14 @@ function el(tag, className, text) {
   return node;
 }
 
+// Ces blocs sont en français même sur la page arabe : sans ça ils héritent du
+// sens droite-à-gauche et la ponctuation passe en tête de phrase.
+function enFrancais(node) {
+  node.dir = 'ltr';
+  node.lang = 'fr';
+  return node;
+}
+
 // La filière et l'épreuve affichées sur la page des chapitres. Ailleurs, rien.
 function selectionCourante() {
   return {
@@ -83,7 +92,7 @@ async function envoyer(champs) {
     body,
   });
   if (!res.ok) throw new Error('envoi refusé');
-  ecrire(CLE_DERNIER, String(Date.now()));
+  if (envoiRefuse(await res.json().catch(() => null))) throw new Error('envoi refusé');
 }
 
 // ---------------------------------------------------------------------------
@@ -94,7 +103,7 @@ let modal = null;
 let champType = TYPES[0][0];
 
 function construireModal() {
-  const dlg = el('dialog', 'submit-modal fb-modal');
+  const dlg = enFrancais(el('dialog', 'submit-modal fb-modal'));
   dlg.id = 'fb-modal';
 
   const titre = el('h3');
@@ -215,6 +224,9 @@ function construireModal() {
         contact: contact.value.trim() || '(non renseigné)',
         contexte: contexteCourant(),
       });
+      // Le délai de deux minutes ne compte que les messages écrits ici : un
+      // vote du micro-sondage ne doit pas empêcher d'expliquer pourquoi.
+      ecrire(CLE_DERNIER, String(Date.now()));
       form.replaceChildren(el('p', 'submit-thanks',
         'Merci. Ton message est arrivé, il sera lu.'));
       // Le formulaire vient d'être remplacé par le remerciement : il faudra le
@@ -231,9 +243,7 @@ function construireModal() {
   });
 
   dlg.appendChild(form);
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) dlg.close();
-  });
+  fermerSurLeFond(dlg);
   document.body.appendChild(dlg);
   return dlg;
 }
@@ -257,7 +267,7 @@ export function ouvrirRetour() {
 // ---------------------------------------------------------------------------
 
 function construireBouton() {
-  const wrap = el('div', 'fb-fab');
+  const wrap = enFrancais(el('div', 'fb-fab'));
   const ouvrir = el('button', 'fb-fab-main');
   ouvrir.type = 'button';
   ouvrir.appendChild(iconEl('i-bulb', 'icon'));
@@ -291,7 +301,7 @@ function construireSondage() {
   const cle = clePage(location.pathname);
   if (lire(cle)) return; // déjà répondu sur cette page
 
-  const bloc = el('section', 'fb-poll');
+  const bloc = enFrancais(el('section', 'fb-poll'));
   bloc.setAttribute('aria-label', 'Cette page t’a servi ?');
   const question = el('p', 'fb-poll-q', 'Cette page t’a servi ?');
   const boutons = el('div', 'fb-poll-actions');
