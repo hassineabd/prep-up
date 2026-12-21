@@ -500,3 +500,56 @@ test.describe('Navigateur intégré', () => {
     await expect(page.locator('body')).toContainText("dans le navigateur d'Instagram.");
   });
 });
+
+test.describe('Les quatre choix', () => {
+  test('1ère année : avec les seuls « Tests », pas d’« objectif atteint »', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Notes à viser');
+    await page.getByRole('button', { name: /1ère année/i }).click();
+    await page.locator('#a1-target').fill('12');
+    const matieres = page.locator('#a1-matieres > *');
+    for (let i = 0; i < await matieres.count(); i += 1) {
+      await matieres.nth(i).getByRole('button', { name: /Détailler/ }).click();
+      await matieres.nth(i).locator('.a1-cell input').first().fill('15');
+    }
+
+    await expect(page.locator('#a1-verdict')).toContainText('incomplètes');
+    await expect(page.locator('#a1-verdict')).not.toContainText('objectif atteint');
+  });
+
+  test('chaque filière a sa liste de vœux', async ({ page }) => {
+    const filiere = (nom) => page.locator('#sim-controls .sim-track button', { hasText: nom }).click();
+    const voeux = page.locator('#sim-wishlist .sim-wishlist li');
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Simulateur de rang');
+    await page.locator('#sim-rank-input').fill('300');
+    await page.locator('#sim-list .sim-add').first().click();
+    await expect(page.locator('.sim-wishlist-title')).toContainText('Mes vœux MP');
+
+    await filiere('BG');
+    await expect(voeux).toHaveCount(0);
+    await filiere('MP');
+    await expect(voeux).toHaveCount(1);
+  });
+
+  for (const [mouvement, duree] of [['no-preference', 0.24], ['reduce', 0.001]]) {
+    test(`le dépliant des chapitres dure ${duree} s (mouvement : ${mouvement})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: mouvement });
+      await page.goto('/chapitres-concours');
+      const bouton = page.locator('#chap-panel .chap-toggle').first();
+      const panneau = page.locator('#chap-panel .chap-detail').first();
+      await expect(bouton).toBeVisible();
+      const secondes = await panneau.evaluate((p) => new Promise((resolve) => {
+        const bloc = p.querySelector('.chap-detail-box');
+        bloc.addEventListener('animationstart', () => resolve(parseFloat(getComputedStyle(bloc).animationDuration)), { once: true });
+        document.querySelector('#chap-panel .chap-toggle').click();
+      }));
+      expect(secondes).toBeCloseTo(duree, 3);
+
+      // et il se referme, même réduit à 1 ms
+      await expect(panneau).not.toHaveClass(/is-animating/);
+      await bouton.click();
+      await expect(panneau).not.toHaveClass(/open/);
+    });
+  }
+});

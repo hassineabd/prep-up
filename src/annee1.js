@@ -273,6 +273,9 @@ function renderResult(res) {
       cls += ' good';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, objectif atteint.`;
       break;
+    case 'provisional':
+      txt = `Pour l'instant : ${round2(res.moyenne)}/20 sur les notes saisies. ${res.incompletes > 1 ? `${res.incompletes} matières sont incomplètes` : '1 matière est incomplète'}, rien n'est encore acquis.`;
+      break;
     case 'short':
       cls += ' bad';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, il manque ${round2(state.target - res.moyenne)} point(s) pour ${fmt(state.target)}.`;

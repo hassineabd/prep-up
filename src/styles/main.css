@@ -2221,14 +2221,14 @@ main.home {
 .chap-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .chap-toggle.open { color: var(--accent); border-color: var(--accent); }
 
-/* Menu déroulant « sessions » : le panneau scale/fade/glisse ; les années
-   apparaissent avec lui, en bloc. Classe `.is-animating`. */
+/* Menu déroulant « sessions » : un seul bloc, scale 0.96→1 depuis le haut et
+   fondu en 0,24 s, les années apparaissent avec lui. Classe `.is-animating`. */
 .chap-detail {
   grid-area: det;
   min-width: 0;
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .chap-detail.open { grid-template-rows: 1fr; }
 .chap-detail.is-closing {
@@ -2249,17 +2249,17 @@ main.home {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: none;
-  transform-origin: top right;
+  transform-origin: top center;
   opacity: 0;
-  transform: scale(0.92) translateY(-12px);
+  transform: scale(0.96);
 }
 .chap-detail.open:not(.is-closing):not(.is-animating) .chap-detail-box {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: scale(1);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
 }
 .chap-detail.open.is-animating .chap-detail-box {
-  animation: chap-drop-open 0.45s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+  animation: chap-drop-open 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
 }
 .chap-detail.is-closing .chap-detail-box {
@@ -2272,33 +2272,21 @@ main.home {
 }
 
 @keyframes chap-drop-open {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateY(-12px);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.02) translateY(3px);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(0.995) translateY(-1px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes chap-drop-close {
-  from {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.94) translateY(-10px);
-  }
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+/* Mouvement réduit : instantané. L'animation garde 1 ms, chapitres.js attend
+   sa fin pour refermer le panneau. */
+@media (prefers-reduced-motion: reduce) {
+  .chap-detail, .chap-detail.is-closing { transition: none; }
+  .chap-detail.open.is-animating .chap-detail-box,
+  .chap-detail.is-closing .chap-detail-box { animation-duration: 1ms; }
 }
 .chap-detail-title {
   font-size: 0.72rem;

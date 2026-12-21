@@ -137,3 +137,24 @@ describe('note demandée', () => {
     }
   });
 });
+
+describe('matières incomplètes', () => {
+  const matieres = [{ nom: 'A' }, { nom: 'B' }];
+  const testsSeuls = { coef: 2, detail: true, avecTP: false, tests: 15, ds: null, exam: null };
+  const complete = { coef: 2, detail: true, avecTP: false, tests: 15, ds: 15, exam: 15 };
+
+  it('avec les seuls « Tests », la visée n’est pas annoncée atteinte', () => {
+    const res = computeSemester(matieres, () => testsSeuls, 12);
+    expect(res.verdict).toBe('provisional');
+    expect(res.incompletes).toBe(2);
+  });
+
+  it('ni « acquise » quand le reste est encore vide', () => {
+    const lignes = (m) => (m.nom === 'A' ? { ...testsSeuls, tests: 20, coef: 4 } : { coef: 1, moy: null });
+    expect(computeSemester(matieres, lignes, 10).verdict).toBe('provisional');
+  });
+
+  it('une fois tout saisi, elle l’est', () => {
+    expect(computeSemester(matieres, () => complete, 12).verdict).toBe('reached');
+  });
+});

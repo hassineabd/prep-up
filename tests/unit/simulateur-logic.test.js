@@ -112,3 +112,15 @@ describe('MARGIN_SUR constant', () => {
     expect(MARGIN_SUR).toBe(200);
   });
 });
+
+describe('tri « Université (A→Z) »', () => {
+  it('suit le nom affiché, pas le nom complet', () => {
+    const tous = data.programmes.map((p) => ({ inst: p.institution, spec: p.filiere, MP: p.MP, r2025: p.r2025 || null }));
+    const noms = filteredSortedRows(tous, {
+      track: 'MP', year: '2024', rank: null, tierFilter: 'all', inst: 'all', sort: 'nom', search: '',
+    }).map((r) => shortInst(r.inst));
+    expect(noms).toEqual([...noms].sort((a, b) => a.localeCompare(b)));
+    expect(noms.indexOf('ENIT')).toBeLessThan(noms.indexOf('FST'));
+    expect(noms.indexOf('FST')).toBeLessThan(noms.indexOf("SUP'COM"));
+  });
+});

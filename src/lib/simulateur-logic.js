@@ -111,7 +111,12 @@ export function filteredSortedRows(programmes, options) {
     });
 
   rows.sort((a, b) => {
-    if (sort === 'nom') return a.inst.localeCompare(b.inst) || (a.rmax || 1e9) - (b.rmax || 1e9);
+    // on the name shown (ENIB, ENIT…), not on « École Nationale… » / « Faculté… »
+    if (sort === 'nom') {
+      return shortInst(a.inst).localeCompare(shortInst(b.inst))
+        || a.inst.localeCompare(b.inst)
+        || (a.rmax || 1e9) - (b.rmax || 1e9);
+    }
     if (sort === 'places') return b.cap - a.cap;
     if (rank == null) return (a.rmax || 1e9) - (b.rmax || 1e9);
     return compareProximite(a, b);

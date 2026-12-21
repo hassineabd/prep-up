@@ -33,7 +33,7 @@ const state = {
   inst: 'all',
   sort: 'proximite', // proximite | places | nom
   search: '',
-  wishlist: [], // [{inst, spec}]
+  wishlists: { MP: [], PC: [], PT: [], BG: [] }, // one per filière: [{inst, spec}]
 };
 
 // ---- element refs (created in calculateur.html) ----
@@ -233,8 +233,11 @@ function makeDropdown(labelText, options, current, onChange) {
   return wrap;
 }
 
+// the wishes of the filière on screen
+function voeux() { return state.wishlists[state.track]; }
+
 function inWishlist(r) {
-  return state.wishlist.some((w) => w.inst === r.inst && w.spec === r.spec);
+  return voeux().some((w) => w.inst === r.inst && w.spec === r.spec);
 }
 
 // ---- render dynamic parts ----
@@ -287,8 +290,8 @@ function renderList() {
     else add.textContent = '+';
     add.title = inWishlist(r) ? 'Retirer de mes vœux' : 'Ajouter à mes vœux';
     add.addEventListener('click', () => {
-      if (inWishlist(r)) state.wishlist = state.wishlist.filter((w) => !(w.inst === r.inst && w.spec === r.spec));
-      else state.wishlist.push({ inst: r.inst, spec: r.spec });
+      if (inWishlist(r)) state.wishlists[state.track] = voeux().filter((w) => !(w.inst === r.inst && w.spec === r.spec));
+      else voeux().push({ inst: r.inst, spec: r.spec });
       garderLeFocus([elList], () => { renderList(); renderWishlist(); });
     });
 
@@ -302,28 +305,29 @@ function renderList() {
 
 function renderWishlist() {
   if (!elWishlist) return;
-  if (state.wishlist.length === 0) {
+  const liste = voeux();
+  if (liste.length === 0) {
     elWishlist.innerHTML = '<div class="sim-wishlist-empty">Ta liste de vœux est vide. Ajoute des programmes avec le bouton +.</div>';
     return;
   }
   let covered = 0;
-  let html = '<div class="sim-wishlist-title">Mes vœux (dans l\'ordre)</div><ol class="sim-wishlist">';
-  state.wishlist.forEach((w, i) => {
+  let html = `<div class="sim-wishlist-title">Mes vœux ${TRACK_LABEL[state.track]} (dans l'ordre)</div><ol class="sim-wishlist">`;
+  liste.forEach((w, i) => {
     const p = PROGRAMMES.find((x) => x.inst === w.inst && x.spec === w.spec);
     const r = p ? computeSimRow(p, state.track, state.year, state.rank) : { cap: 0 };
     covered += r.cap;
     html += `<li><span class="wl-order">${i + 1}</span><span class="wl-name">${shortInst(w.inst)} - ${w.spec}</span><span class="wl-meta">${p ? formatMeta(r) : '-'}</span>` +
             `<span class="wl-actions"><span class="wl-moves"><button class="wl-mv" data-dir="up" data-i="${i}" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>` +
-            `<button class="wl-mv" data-dir="down" data-i="${i}" title="Descendre"${i === state.wishlist.length - 1 ? ' disabled' : ''}>↓</button></span>` +
+            `<button class="wl-mv" data-dir="down" data-i="${i}" title="Descendre"${i === liste.length - 1 ? ' disabled' : ''}>↓</button></span>` +
             `<button class="wl-rm" data-i="${i}" title="Retirer">✕</button></span></li>`;
   });
   html += '</ol>';
-  html += `<div class="sim-wishlist-cov"><strong>${state.wishlist.length}</strong> vœux · <strong>${covered}</strong> places couvertes</div>`;
+  html += `<div class="sim-wishlist-cov"><strong>${liste.length}</strong> vœux · <strong>${covered}</strong> places couvertes</div>`;
   elWishlist.innerHTML = html;
   elWishlist.querySelectorAll('.wl-rm').forEach((b) => {
     b.addEventListener('click', () => {
       const i = parseInt(b.dataset.i, 10);
-      state.wishlist.splice(i, 1);
+      liste.splice(i, 1);
       garderLeFocus([elWishlist], () => { renderList(); renderWishlist(); });
     });
   });
@@ -331,8 +335,8 @@ function renderWishlist() {
     b.addEventListener('click', () => {
       const i = parseInt(b.dataset.i, 10);
       const j = b.dataset.dir === 'up' ? i - 1 : i + 1;
-      if (j < 0 || j >= state.wishlist.length) return;
-      const arr = state.wishlist;
+      if (j < 0 || j >= liste.length) return;
+      const arr = liste;
       [arr[i], arr[j]] = [arr[j], arr[i]];
       garderLeFocus([elWishlist], renderWishlist);
     });
