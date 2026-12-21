@@ -150,6 +150,7 @@ function dessinerControles() {
   searchInput.type = 'text';
   searchInput.className = 'sim-search';
   searchInput.placeholder = 'Rechercher une école ou une spécialité...';
+  searchInput.setAttribute('aria-label', 'Rechercher une école ou une spécialité');
   searchInput.value = state.search;
   searchInput.addEventListener('input', () => { state.search = searchInput.value; render(); });
 
@@ -410,6 +411,8 @@ function init() {
     if (info && typeof info.rank === 'number') applyCalculatorRank(info);
     const rangTab = document.querySelector('#calc-tabs button[data-tab="rang"]');
     if (rangTab) rangTab.click();
+    // the button sits below the whole form: show the new panel from its top
+    document.getElementById('calc-tabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
   autofillFromCalculator();
   buildControls();

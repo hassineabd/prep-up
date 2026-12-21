@@ -1,6 +1,6 @@
 /** Rank simulator: tier, sort, and filter logic. */
 
-import { normalizeText } from '../search.js';
+import { matchesAllWords } from '../search.js';
 
 export const MARGIN_SUR = 200;
 
@@ -99,13 +99,12 @@ export function filteredSortedRows(programmes, options) {
     search,
   } = options;
 
-  const term = normalizeText((search || '').trim());
   let rows = programmes
     .map((p) => computeSimRow(p, track, year, rank))
     .filter((r) => r.open)
     .filter((r) => {
       if (inst !== 'all' && r.inst !== inst) return false;
-      if (term && !(normalizeText(r.inst).includes(term) || normalizeText(r.spec).includes(term))) return false;
+      if (!matchesAllWords(search, r.inst, r.spec)) return false;
       if (rank != null && !tierPass(tierFilter, r.tier)) return false;
       return true;
     });

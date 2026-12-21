@@ -11,7 +11,7 @@
 export const TEXTES = {
   fr: {
     'meta.titre': 'Apprendre à apprendre : 7 méthodes de révision pour la prépa | Prep\'Up',
-    'nav.accueil': '← Accueil',
+    'nav.accueil': '← Outils',
     'langue.bouton': 'عربي',
     'langue.court': 'AR',
 
@@ -180,7 +180,7 @@ export const TEXTES = {
 
   ar: {
     'meta.titre': 'تعلّم كيف تتعلّم: 7 طرق للمراجعة في الأقسام التحضيرية | Prep\'Up',
-    'nav.accueil': '→ الرئيسية',
+    'nav.accueil': '→ الأدوات',
     'langue.bouton': 'Français',
     'langue.court': 'FR',
 

@@ -249,6 +249,13 @@ function buildRow(c, e) {
     wirePanelToggle(detail, toggle);
     row.appendChild(toggle);
     row.appendChild(detail);
+    // the whole line opens the sessions, not only the small chevron
+    row.classList.add('has-detail');
+    row.addEventListener('click', (ev) => {
+      if (ev.target.closest('.chap-toggle, .chap-detail')) return;
+      if (String(window.getSelection?.() ?? '')) return; // selecting text is not a tap
+      toggle.click();
+    });
   }
 
   return row;

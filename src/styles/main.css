@@ -651,7 +651,7 @@ p.subtitle {
 }
 
 /* ---------- calculator tabs ---------- */
-.calc-tabs { display: flex; gap: 8px; margin: 6px 0 18px; }
+.calc-tabs { display: flex; gap: 8px; margin: 6px 0 18px; scroll-margin-top: 76px; /* sticky header */ }
 .calc-tabs button {
   flex: 1; min-width: 0; padding: 11px 14px; font: inherit; font-weight: 600;
   color: var(--text-dim); background: var(--input-bg);
@@ -1581,6 +1581,8 @@ button.submit-btn { border: none; cursor: pointer; }
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+a.float-card { color: inherit; text-decoration: none; }
+a.float-card:hover, a.float-card:focus-visible { border-color: var(--accent); }
 .float-card .fc-label {
   display: inline-flex;
   align-items: center;
@@ -2160,6 +2162,8 @@ main.home {
   border-bottom: 1px solid var(--border);
 }
 .chap-item:last-child { border-bottom: none; }
+.chap-item.has-detail { cursor: pointer; }
+.chap-item.has-detail .chap-detail { cursor: auto; }
 .chap-main { grid-area: name; min-width: 0; }
 .chap-name {
   display: block;
@@ -3123,6 +3127,7 @@ html[lang="ar"] .aa-langue:lang(fr) { font-family: var(--font-display); }
 .about-panneaux { display: grid; }
 .about-panneau { grid-area: 1 / 1; align-self: center; }
 #a-propos { scroll-margin-top: 50px; }
+#outils { scroll-margin-top: 110px; /* sticky header + reveal offset, for the « Outils » back link */ }
 .js-onglets .about-panneau { opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; }
 .js-onglets .about-panneau.actif { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s ease 0.18s, transform 0.3s ease 0.18s, visibility 0s; }
 .about-contact-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
