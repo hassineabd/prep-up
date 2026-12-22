@@ -15,6 +15,7 @@ import {
 } from './lib/ressources-logic.js';
 import { CONTACT_EMAIL, endpointAjax, endpointPost, envoiRefuse } from './lib/contact.js';
 import { fermerSurLeFond } from './lib/dialog.js';
+import { garderLeFocus } from './lib/focus.js';
 import { afficherBandeauNavigateur } from './navigateur.js';
 
 // ---------------------------------------------------------------------------
@@ -44,6 +45,13 @@ function loadList(storageKey) {
     return parseStoredList(localStorage.getItem(storageKey));
   } catch (e) { return []; } // private mode / corrupted value: behave as empty
 }
+// Before changing a list, start from what is stored: another tab may have added
+// to it. Where storage is unreadable, keep what this page holds.
+function relire(storageKey, enMemoire) {
+  try {
+    return parseStoredList(localStorage.getItem(storageKey));
+  } catch (e) { return enMemoire; }
+}
 function saveList(storageKey, list) {
   try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
 }
@@ -68,12 +76,12 @@ function isFav(item) {
 }
 
 function toggleFav(item, ctx) {
-  state.favoris = toggleFavInList(state.favoris, item, ctx);
+  state.favoris = toggleFavInList(relire(FAV_KEY, state.favoris), item, ctx);
   saveList(FAV_KEY, state.favoris);
 }
 
 function noteOpened(item, ctx) {
-  state.recents = noteOpenedInList(state.recents, item, ctx, RECENT_MAX);
+  state.recents = noteOpenedInList(relire(RECENT_KEY, state.recents), item, ctx, RECENT_MAX);
   saveList(RECENT_KEY, state.recents);
 }
 
@@ -130,6 +138,7 @@ function clearSubmitError() {
   submitErrorEl.hidden = true;
 }
 submitLienEl.addEventListener('input', clearSubmitError);
+document.getElementById('submit-titre')?.addEventListener('input', clearSubmitError);
 submitFichierEl.addEventListener('change', clearSubmitError);
 submitFiliereEl?.addEventListener('change', clearSubmitError);
 submitAnneeEl?.addEventListener('change', clearSubmitError);
@@ -159,6 +168,7 @@ submitFormEl.addEventListener('submit', async (e) => {
       'email-link': 'Ce champ attend un lien vers le document (Drive, MEGA...), pas une adresse mail.',
       'invalid-link': 'Le lien doit être une URL valide (Drive, MEGA, etc.).',
       missing: 'Ajoute un lien valide ou un fichier PDF pour pouvoir envoyer.',
+      'not-pdf': 'Le fichier doit être un PDF.',
     };
     submitErrorEl.textContent = messages[result.reason] || messages.missing;
     submitErrorEl.hidden = false;
@@ -263,9 +273,11 @@ function choisirFiliere(f) {
   if (f !== TOUT && !data.filieres[f][state.annee]) {
     state.annee = Object.keys(data.filieres[f])[0];
   }
-  renderFiliereButtons();
-  renderAnneeButtons();
-  renderList();
+  garderLeFocus([filiereSelectEl], () => {
+    renderFiliereButtons();
+    renderAnneeButtons();
+    renderList();
+  });
 }
 
 function renderAnneeButtons() {
@@ -277,8 +289,7 @@ function renderAnneeButtons() {
     btn.className = a === state.annee ? 'active' : '';
     btn.addEventListener('click', () => {
       state.annee = a;
-      renderAnneeButtons();
-      renderList();
+      garderLeFocus([anneeSelectEl], () => { renderAnneeButtons(); renderList(); });
     });
     anneeSelectEl.appendChild(btn);
   }
@@ -577,11 +588,24 @@ function renderList() {
 }
 
 function renderAll() {
-  renderViewButtons();
-  renderFiliereButtons();
-  renderAnneeButtons();
-  renderList();
+  garderLeFocus([viewsEl, filiereSelectEl, anneeSelectEl, listEl], () => {
+    renderViewButtons();
+    renderFiliereButtons();
+    renderAnneeButtons();
+    renderList();
+  });
 }
+
+// Un autre onglet a changé les favoris ou l'historique : on suit, sans
+// reconstruire la liste parcourue (les menus ouverts se refermeraient).
+window.addEventListener('storage', (e) => {
+  if (e.key !== FAV_KEY && e.key !== RECENT_KEY) return;
+  state.favoris = loadList(FAV_KEY);
+  state.recents = loadList(RECENT_KEY);
+  if (state.view !== 'tous') return renderAll();
+  listEl.querySelectorAll('.res-fav').forEach((s) => paintStar(s, isFav({ url: s.dataset.url })));
+  renderViewButtons();
+});
 
 afficherBandeauNavigateur(document.querySelector('.submit-card'));
 renderAll();

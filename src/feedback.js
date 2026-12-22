@@ -361,7 +361,10 @@ function construireSondage() {
     envoi.disabled = true;
     zone.addEventListener('input', () => { envoi.disabled = !zone.value.trim(); });
     actions.append(passer, envoi);
-    ligne.append(zone, actions);
+    const erreur = el('p', 'submit-error', 'L’envoi a échoué. Réessaie, ton texte est gardé.');
+    erreur.hidden = true;
+    erreur.setAttribute('role', 'alert');
+    ligne.append(zone, erreur, actions);
     ligne.addEventListener('submit', async (e) => {
       e.preventDefault();
       const texte = zone.value.trim();
@@ -375,7 +378,10 @@ function construireSondage() {
           contexte: contexteCourant(),
         });
       } catch {
-        /* idem : on ne bloque pas le visiteur là-dessus */
+        // le texte reste là : réessayer, ou « Passer »
+        erreur.hidden = false;
+        envoi.disabled = false;
+        return;
       }
       remercier('Merci, ta réponse va nous aider.');
     });

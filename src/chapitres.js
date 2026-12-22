@@ -1,4 +1,5 @@
 import mp from './data/chapitres_concours_mp.json' with { type: 'json' };
+import { garderLeFocus } from './lib/focus.js';
 import pc from './data/chapitres_concours_pc.json' with { type: 'json' };
 import t from './data/chapitres_concours_t.json' with { type: 'json' };
 import bg from './data/chapitres_concours_bg.json' with { type: 'json' };
@@ -74,7 +75,8 @@ function el(tag, className, text) {
   return node;
 }
 
-function renderFilieres() {
+function renderFilieres() { garderLeFocus([filieresEl], dessinerFilieres); }
+function dessinerFilieres() {
   if (!filieresEl) return;
   filieresEl.innerHTML = '';
   for (const [nom] of FILIERES) {
@@ -94,7 +96,8 @@ function renderFilieres() {
   }
 }
 
-function renderTabs() {
+function renderTabs() { garderLeFocus([tabsEl], dessinerTabs); }
+function dessinerTabs() {
   tabsEl.innerHTML = '';
   for (const [key, e] of epreuvesDe(state.filiere)) {
     const btn = el('button', 'chap-tab' + (key === state.epreuve ? ' active' : ''));

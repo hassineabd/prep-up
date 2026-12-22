@@ -59,7 +59,7 @@ export function afficherBandeauNavigateur(avant, ua = navigator.userAgent) {
   bandeau.lang = 'fr';
 
   const texte = el('div', 'nav-integre-texte');
-  texte.appendChild(el('strong', null, `Tu es dans le navigateur de ${appli}.`));
+  texte.appendChild(el('strong', null, `Tu es dans le navigateur ${/^[AEIOU]/i.test(appli) ? 'd\'' : 'de '}${appli}.`));
   texte.append(' Les documents Drive s\'y ouvrent mal (page blanche, connexion demandée). ');
   texte.append(
     os === 'ios'

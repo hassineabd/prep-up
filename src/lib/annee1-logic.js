@@ -64,6 +64,7 @@ export function computeSemester(matieres, getRow, target) {
   let weighted = 0;
   let coefSum = 0;
   let blankCoef = 0;
+  let incompletes = 0; // matières détaillées dont il manque une note
   const rows = [];
   for (const m of matieres) {
     const r = getRow(m);
@@ -72,6 +73,7 @@ export function computeSemester(matieres, getRow, target) {
     if (moy != null) {
       weighted += moy * coef;
       coefSum += coef;
+      if (coef > 0 && r.detail && moyFromComponents(r).partial) incompletes += 1;
     } else blankCoef += coef;
     rows.push({ nom: m.nom, note: m.note, r, moy, coef });
   }
@@ -87,10 +89,16 @@ export function computeSemester(matieres, getRow, target) {
       needed = (target * totalCoef - weighted) / blankCoef;
       if (needed > 20 + 1e-9) verdict = 'impossible';
       else if (needed <= 1e-9) verdict = 'secured';
-      else verdict = 'need';
+      else {
+        verdict = 'need';
+        // rounded up: typing the displayed figure has to reach the target
+        needed = Math.ceil(needed * 100 - 1e-6) / 100;
+      }
     }
   }
-  return { rows, moyenne, coefSum, blankCoef, totalCoef, needed, verdict };
+  // on n'annonce pas la visée atteinte tant qu'une matière est incomplète
+  if (incompletes && (verdict === 'reached' || verdict === 'secured')) verdict = 'provisional';
+  return { rows, moyenne, coefSum, blankCoef, totalCoef, needed, verdict, incompletes };
 }
 
 export function computeAnnual(s1, s2) {

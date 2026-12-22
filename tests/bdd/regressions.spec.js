@@ -250,3 +250,306 @@ test.describe('Thème', () => {
     }
   });
 });
+
+const ongletCalculateur = (page, nom) => page.locator('#calc-tabs button', { hasText: nom }).click();
+
+test.describe('Calculateur (petits bugs)', () => {
+  test('« Notes à viser » suit la filière choisie dans le calculateur', async ({ page }) => {
+    await page.goto('/calculateur');
+    await page.locator('#filiere-select').getByRole('button', { name: 'PC', exact: true }).click();
+    await ongletCalculateur(page, 'Notes à viser');
+
+    await expect(page.locator('#obj-filiere-select button.active')).toHaveText('PC');
+
+    // un choix fait dans cet onglet reste tant que le calculateur ne change pas
+    await page.locator('#obj-filiere-select').getByRole('button', { name: 'BG' }).click();
+    await ongletCalculateur(page, 'Calculer mon rang');
+    await ongletCalculateur(page, 'Notes à viser');
+    await expect(page.locator('#obj-filiere-select button.active')).toHaveText('BG');
+  });
+
+  test('session 2020 : une école proposée donne bien des notes', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Notes à viser');
+    await page.locator('#obj-year-select').getByRole('button', { name: '2020' }).click();
+    await page.locator('#obj-school-dd .sim-dd-btn').click();
+    await page.locator('#obj-school-dd .sim-dd-option', { hasText: 'Génie Mécanique · rang 1399' }).click();
+
+    await expect(page.locator('#obj-moy-value')).not.toHaveText('-');
+    await expect(page.locator('#obj-school-dd .sim-dd-btn')).toContainText('Génie Mécanique');
+  });
+
+  test('1ère année : une moyenne visée hors bornes est signalée', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Notes à viser');
+    await page.getByRole('button', { name: /1ère année/i }).click();
+    const visee = page.locator('#a1-target');
+
+    await visee.fill('25');
+    await expect(visee).toHaveClass(/invalid/);
+    await visee.fill('12');
+    await expect(visee).not.toHaveClass(/invalid/);
+  });
+
+  test('les onglets tiennent à 320 px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/calculateur');
+    await page.evaluate(() => document.fonts.ready);
+    for (const nom of ['Calculer mon rang', 'Simulateur de rang', 'Notes à viser']) {
+      await ongletCalculateur(page, nom);
+      const depasse = await page.locator('#calc-tabs').evaluate((barre) => {
+        const fin = barre.getBoundingClientRect().right;
+        return [...barre.children].some((b) => b.getBoundingClientRect().right > fin + 0.5 || b.scrollWidth > b.clientWidth);
+      });
+      expect(depasse, nom).toBe(false);
+    }
+  });
+
+  test('« supcom » trouve SUP’COM dans les places', async ({ page }) => {
+    await page.goto('/places-2026');
+    await page.locator('#places-search').fill('supcom');
+
+    await expect(page.locator('#places-list')).toContainText(/SUP.COM/i);
+  });
+});
+
+test.describe('Clavier', () => {
+  async function entree(bouton) {
+    await bouton.focus();
+    await bouton.press('Enter');
+    await expect(bouton).toBeFocused();
+  }
+
+  test('le focus reste sur le filtre activé', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Simulateur de rang');
+    await entree(page.locator('#sim-controls .sim-chip', { hasText: 'Hors de portée' }));
+
+    await page.goto('/ressources');
+    await entree(page.locator('#filiere-select button', { hasText: 'PC' }));
+
+    await page.goto('/chapitres-concours');
+    await entree(page.locator('#chap-filieres button', { hasText: 'PC' }));
+
+    await page.goto('/places-2026');
+    await entree(page.locator('#filiere-select button', { hasText: 'PC' }));
+
+    await page.goto('/calculateur');
+    await entree(page.locator('#filiere-select button', { hasText: 'PC' }));
+    await ongletCalculateur(page, 'Notes à viser');
+    await entree(page.locator('#obj-year-select button', { hasText: '2024' }));
+    await page.getByRole('button', { name: /1ère année/i }).click();
+    await entree(page.locator('#a1-sem button', { hasText: 'Semestre 2' }));
+  });
+
+  test('Échap ferme le menu Université et rend le focus', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Simulateur de rang');
+    const bouton = page.locator('#sim-controls .sim-dd-btn');
+    await bouton.focus();
+    await bouton.press('Enter');
+    await expect(page.locator('#sim-controls .sim-dropdown')).toHaveClass(/open/);
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.locator('#sim-controls .sim-dropdown')).not.toHaveClass(/open/);
+    await expect(bouton).toBeFocused();
+  });
+});
+
+test.describe('Deux onglets et dates', () => {
+  async function ajouter(page, nom) {
+    await page.locator('#aa-plan-nom').fill(nom);
+    await page.locator('#aa-plan-form button[type="submit"]').click();
+  }
+
+  test('le planificateur garde les chapitres des deux onglets', async ({ context, page }) => {
+    await page.goto('/apprendre-a-apprendre');
+    const autre = await context.newPage();
+    await autre.goto('/apprendre-a-apprendre');
+
+    await ajouter(page, 'Séries entières');
+    await ajouter(autre, 'Intégrales généralisées');
+    await page.reload();
+
+    await expect(page.locator('#aa-plan-liste')).toContainText('Séries entières');
+    await expect(page.locator('#aa-plan-liste')).toContainText('Intégrales généralisées');
+  });
+
+  test('les favoris des deux onglets sont gardés', async ({ context, page }) => {
+    const etoiles = (p) => p.locator('#res-list .res-fav');
+    const autre = await context.newPage();
+    for (const p of [page, autre]) {
+      await p.goto('/ressources');
+    }
+    await etoiles(page).nth(0).click();
+    await etoiles(autre).nth(1).click();
+
+    const gardes = await page.evaluate(() => JSON.parse(localStorage.getItem('prepup:favoris')).length);
+    expect(gardes).toBe(2);
+  });
+
+  test('la date proposée suit le jour quand la page reste ouverte', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-21T23:50:00') });
+    await page.goto('/apprendre-a-apprendre');
+    await expect(page.locator('#aa-plan-date')).toHaveValue('2026-12-21');
+
+    await page.clock.setFixedTime(new Date('2026-12-22T00:10:00'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    await expect(page.locator('#aa-plan-date')).toHaveValue('2026-12-22');
+  });
+});
+
+test.describe('Formulaires (petits bugs)', () => {
+  test('micro-sondage : un envoi refusé garde le texte', async ({ page }) => {
+    await repondre(page, 'false');
+    await page.goto('/ressources');
+    const sondage = page.locator('.fb-poll');
+    await sondage.getByRole('button', { name: 'Non' }).click();
+    await page.locator('#fb-poll-raison').fill('Il manque les TD de thermo.');
+    await sondage.getByRole('button', { name: 'Envoyer' }).click();
+
+    await expect(sondage).toContainText('L’envoi a échoué');
+    await expect(page.locator('#fb-poll-raison')).toHaveValue('Il manque les TD de thermo.');
+    await expect(sondage.getByRole('button', { name: 'Envoyer' })).toBeEnabled();
+  });
+
+  test('proposition : un fichier texte est refusé, l’erreur de titre s’efface en tapant', async ({ page }) => {
+    await page.goto('/ressources');
+    await page.locator('#submit-link').click();
+    await page.locator('#modal-submit').click();
+    await expect(page.locator('#submit-error')).toBeVisible();
+
+    await page.locator('#submit-titre').fill('TD Analyse');
+    await expect(page.locator('#submit-error')).toBeHidden();
+
+    await page.locator('#submit-fichier').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('notes') });
+    await page.locator('#modal-submit').click();
+    await expect(page.locator('#submit-error')).toContainText('PDF');
+  });
+});
+
+test.describe('Accueil et mise en page', () => {
+  test.describe('sans JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('les blocs de l’accueil sont visibles', async ({ page }) => {
+      await page.goto('/');
+      const opacites = await page.locator('.reveal').evaluateAll((blocs) => blocs.map((b) => getComputedStyle(b).opacity));
+      expect(opacites.length).toBeGreaterThan(0);
+      expect(new Set(opacites)).toEqual(new Set(['1']));
+    });
+  });
+
+  test('Pomodoro 60 min, et la FAQ déclarée est la FAQ affichée', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hero-visual')).toContainText('60:00');
+
+    const { declarees, affichees } = await page.evaluate(() => {
+      const graphe = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+      const propre = (t) => t.replace(/\s+/g, ' ').trim();
+      const textes = (sel) => [...document.querySelectorAll(sel)].map((e) => propre(e.textContent));
+      const questions = textes('#faq dt');
+      const reponses = textes('#faq dd');
+      return {
+        declarees: graphe.find((n) => n['@type'] === 'FAQPage').mainEntity.map((q) => [propre(q.name), propre(q.acceptedAnswer.text)]),
+        affichees: questions.map((q, i) => [q, reponses[i]]),
+      };
+    });
+    expect(declarees).toEqual(affichees);
+  });
+
+  test('« Prep’Up » s’écrit en un seul mot dans l’en-tête', async ({ page }) => {
+    await page.goto('/ressources');
+    await page.evaluate(() => document.fonts.ready);
+    const ecart = await page.locator('header.site .brand').evaluate((marque) => {
+      const span = marque.querySelector('span');
+      const plage = document.createRange();
+      plage.selectNodeContents(span.previousSibling);
+      return span.getBoundingClientRect().left - plage.getBoundingClientRect().right;
+    });
+    expect(Math.abs(ecart)).toBeLessThan(1);
+  });
+
+  test('l’étoile des favoris reste sur la ligne du titre sur ordinateur', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/ressources');
+    await page.evaluate(() => document.fonts.ready);
+    const renvoyees = await page.locator('#res-list .res-item.live').evaluateAll((lignes) => lignes.filter((l) => {
+      const titre = l.querySelector('.res-name').getBoundingClientRect();
+      const etoile = l.querySelector('.res-fav').getBoundingClientRect();
+      return etoile.top >= titre.bottom;
+    }).length);
+    expect(renvoyees).toBe(0);
+  });
+
+  test('le champ date a la même hauteur que le champ voisin', async ({ page }) => {
+    await page.goto('/apprendre-a-apprendre');
+    const date = await page.locator('#aa-plan-date').boundingBox();
+    const nom = await page.locator('#aa-plan-nom').boundingBox();
+    expect(Math.abs(date.height - nom.height)).toBeLessThanOrEqual(3);
+  });
+});
+
+test.describe('Navigateur intégré', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/128 Mobile Safari/537.36 Instagram 350.0' });
+
+  test('le bandeau écrit « d’Instagram »', async ({ page }) => {
+    await page.goto('/ressources');
+    await expect(page.locator('body')).toContainText("dans le navigateur d'Instagram.");
+  });
+});
+
+test.describe('Les quatre choix', () => {
+  test('1ère année : avec les seuls « Tests », pas d’« objectif atteint »', async ({ page }) => {
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Notes à viser');
+    await page.getByRole('button', { name: /1ère année/i }).click();
+    await page.locator('#a1-target').fill('12');
+    const matieres = page.locator('#a1-matieres > *');
+    for (let i = 0; i < await matieres.count(); i += 1) {
+      await matieres.nth(i).getByRole('button', { name: /Détailler/ }).click();
+      await matieres.nth(i).locator('.a1-cell input').first().fill('15');
+    }
+
+    await expect(page.locator('#a1-verdict')).toContainText('incomplètes');
+    await expect(page.locator('#a1-verdict')).not.toContainText('objectif atteint');
+  });
+
+  test('chaque filière a sa liste de vœux', async ({ page }) => {
+    const filiere = (nom) => page.locator('#sim-controls .sim-track button', { hasText: nom }).click();
+    const voeux = page.locator('#sim-wishlist .sim-wishlist li');
+    await page.goto('/calculateur');
+    await ongletCalculateur(page, 'Simulateur de rang');
+    await page.locator('#sim-rank-input').fill('300');
+    await page.locator('#sim-list .sim-add').first().click();
+    await expect(page.locator('.sim-wishlist-title')).toContainText('Mes vœux MP');
+
+    await filiere('BG');
+    await expect(voeux).toHaveCount(0);
+    await filiere('MP');
+    await expect(voeux).toHaveCount(1);
+  });
+
+  for (const [mouvement, duree] of [['no-preference', 0.24], ['reduce', 0.001]]) {
+    test(`le dépliant des chapitres dure ${duree} s (mouvement : ${mouvement})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: mouvement });
+      await page.goto('/chapitres-concours');
+      const bouton = page.locator('#chap-panel .chap-toggle').first();
+      const panneau = page.locator('#chap-panel .chap-detail').first();
+      await expect(bouton).toBeVisible();
+      const secondes = await panneau.evaluate((p) => new Promise((resolve) => {
+        const bloc = p.querySelector('.chap-detail-box');
+        bloc.addEventListener('animationstart', () => resolve(parseFloat(getComputedStyle(bloc).animationDuration)), { once: true });
+        document.querySelector('#chap-panel .chap-toggle').click();
+      }));
+      expect(secondes).toBeCloseTo(duree, 3);
+
+      // et il se referme, même réduit à 1 ms
+      await expect(panneau).not.toHaveClass(/is-animating/);
+      await bouton.click();
+      await expect(panneau).not.toHaveClass(/open/);
+    });
+  }
+});

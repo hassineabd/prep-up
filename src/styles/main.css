@@ -141,6 +141,7 @@ header.site .brand:hover .brand-logo {
 }
 
 header.site .brand span {
+  margin-left: -9px; /* « Prep'Up » est un seul mot : pas d'espace du flex ici */
   background: var(--grad);
   -webkit-background-clip: text;
   background-clip: text;
@@ -652,13 +653,20 @@ p.subtitle {
 /* ---------- calculator tabs ---------- */
 .calc-tabs { display: flex; gap: 8px; margin: 6px 0 18px; }
 .calc-tabs button {
-  flex: 1; padding: 11px 14px; font: inherit; font-weight: 600;
+  flex: 1; min-width: 0; padding: 11px 14px; font: inherit; font-weight: 600;
   color: var(--text-dim); background: var(--input-bg);
   border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
   transition: color .2s, border-color .2s, background .2s;
 }
 .calc-tabs button:hover { color: var(--text); }
 .calc-tabs button.active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media (max-width: 360px) {
+  .calc-tabs button { padding: 10px 6px; font-size: 0.85rem; }
+}
+.tab-panel input.invalid {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent);
+}
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
@@ -1047,6 +1055,12 @@ p.subtitle {
   transition: background 0.15s ease;
 }
 .res-item:last-child { border-bottom: none; }
+/* Sur grand écran le titre passe à la ligne, pas l'étoile. */
+@media (min-width: 761px) {
+  .res-item.live { flex-wrap: nowrap; }
+  .res-item.live .res-name { flex: 1 1 auto; }
+  .res-item.live .res-meta { flex: 0 1 auto; max-width: 45%; }
+}
 .res-item .res-name { color: var(--text-dim); min-width: 0; overflow-wrap: anywhere; }
 .res-item.live { cursor: pointer; }
 .res-item.live .res-name { color: var(--text); }
@@ -1308,6 +1322,7 @@ button.submit-btn { border: none; cursor: pointer; }
   color: var(--text-dim);
 }
 .submit-field input[type='text'],
+.submit-field input[type='date'],
 .submit-field input[type='file'],
 .submit-field select {
   font: inherit;
@@ -2206,14 +2221,14 @@ main.home {
 .chap-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .chap-toggle.open { color: var(--accent); border-color: var(--accent); }
 
-/* Menu déroulant « sessions » : le panneau scale/fade/glisse ; les années
-   apparaissent avec lui, en bloc. Classe `.is-animating`. */
+/* Menu déroulant « sessions » : un seul bloc, scale 0.96→1 depuis le haut et
+   fondu en 0,24 s, les années apparaissent avec lui. Classe `.is-animating`. */
 .chap-detail {
   grid-area: det;
   min-width: 0;
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .chap-detail.open { grid-template-rows: 1fr; }
 .chap-detail.is-closing {
@@ -2234,17 +2249,17 @@ main.home {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: none;
-  transform-origin: top right;
+  transform-origin: top center;
   opacity: 0;
-  transform: scale(0.92) translateY(-12px);
+  transform: scale(0.96);
 }
 .chap-detail.open:not(.is-closing):not(.is-animating) .chap-detail-box {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: scale(1);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
 }
 .chap-detail.open.is-animating .chap-detail-box {
-  animation: chap-drop-open 0.45s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+  animation: chap-drop-open 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
 }
 .chap-detail.is-closing .chap-detail-box {
@@ -2257,33 +2272,21 @@ main.home {
 }
 
 @keyframes chap-drop-open {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateY(-12px);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.02) translateY(3px);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(0.995) translateY(-1px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes chap-drop-close {
-  from {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.94) translateY(-10px);
-  }
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+/* Mouvement réduit : instantané. L'animation garde 1 ms, chapitres.js attend
+   sa fin pour refermer le panneau. */
+@media (prefers-reduced-motion: reduce) {
+  .chap-detail, .chap-detail.is-closing { transition: none; }
+  .chap-detail.open.is-animating .chap-detail-box,
+  .chap-detail.is-closing .chap-detail-box { animation-duration: 1ms; }
 }
 .chap-detail-title {
   font-size: 0.72rem;

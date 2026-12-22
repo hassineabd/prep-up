@@ -1,3 +1,4 @@
+import { garderLeFocus } from './lib/focus.js';
 import coefficients from './data/coefficients.json' with { type: 'json' };
 import distribution2025 from './data/distribution_moyennes_2025.json' with { type: 'json' };
 import distribution2024 from './data/distribution_moyennes_2024.json' with { type: 'json' };
@@ -59,7 +60,8 @@ if (bonusCheckEl) {
   });
 }
 
-function renderFiliereButtons() {
+function renderFiliereButtons() { garderLeFocus([filiereSelectEl], dessinerFilieres); }
+function dessinerFilieres() {
   filiereSelectEl.innerHTML = '';
   for (const f of FILIERES) {
     const btn = document.createElement('button');
@@ -67,6 +69,7 @@ function renderFiliereButtons() {
     btn.className = f === state.filiere ? 'active' : '';
     btn.addEventListener('click', () => {
       state.filiere = f;
+      window.__prepupFiliere = f; // "Notes à viser" follows it
       state.notes = {};
       renderFiliereButtons();
       renderMatieres();
@@ -76,7 +79,8 @@ function renderFiliereButtons() {
   }
 }
 
-function renderYearButtons() {
+function renderYearButtons() { garderLeFocus([yearSelectEl], dessinerAnnees); }
+function dessinerAnnees() {
   yearSelectEl.innerHTML = '';
   for (const y of YEARS) {
     const btn = document.createElement('button');

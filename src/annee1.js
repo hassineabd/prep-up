@@ -13,6 +13,7 @@
 // not the concours ones) and stay editable, since an établissement may weigh its
 // year differently.
 
+import { garderLeFocus } from './lib/focus.js';
 import coefficients from './data/coefficients_1ere_annee.json' with { type: 'json' };
 import { iconEl } from './icons.js';
 import {
@@ -272,6 +273,9 @@ function renderResult(res) {
       cls += ' good';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, objectif atteint.`;
       break;
+    case 'provisional':
+      txt = `Pour l'instant : ${round2(res.moyenne)}/20 sur les notes saisies. ${res.incompletes > 1 ? `${res.incompletes} matières sont incomplètes` : '1 matière est incomplète'}, rien n'est encore acquis.`;
+      break;
     case 'short':
       cls += ' bad';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, il manque ${round2(state.target - res.moyenne)} point(s) pour ${fmt(state.target)}.`;
@@ -319,6 +323,7 @@ function renderAnnual(res) {
     const key = cleAutreSemestre(state.semestre, state.filiere);
     if (v != null && v >= 0 && v <= 20) state.autres[key] = v;
     else delete state.autres[key];
+    inp.classList.toggle('invalid', inp.value !== '' && state.autres[key] == null);
     save();
     updateAnnual(compute());
   });
@@ -350,7 +355,8 @@ function updateAnnual(res) {
 }
 
 // full rebuild (structure changed)
-function render() {
+function render() { garderLeFocus([elFiliere, elSem, elMatieres], dessiner); }
+function dessiner() {
   renderFiliere();
   renderSem();
   const res = compute();
@@ -417,6 +423,7 @@ function init() {
   elTarget.addEventListener('input', () => {
     const v = num(elTarget.value);
     state.target = (v != null && v >= 0 && v <= 20) ? v : null;
+    elTarget.classList.toggle('invalid', elTarget.value !== '' && state.target == null);
     save(); update();
   });
 
