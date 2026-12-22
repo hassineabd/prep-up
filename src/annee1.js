@@ -77,13 +77,13 @@ function save() {
 function matieres() { return coefficients.filieres[state.filiere].matieres; }
 function rowKey(nom) { return `${state.semestre}|${state.filiere}|${nom}`; }
 
-// `m` is the matière definition: { nom, coef, tp?, tpSemestre?, note? }
+// `m` is the matière definition: { nom, coef, tp?, tpVariable?, note? }
 function getRow(m) {
   const k = rowKey(m.nom);
   if (!state.rows[k]) state.rows[k] = { coef: m.coef, detail: false };
   const r = state.rows[k];
   if (typeof r.coef !== 'number') r.coef = m.coef;
-  r.avecTP = resoudreAvecTp(r, m, state.semestre);
+  r.avecTP = resoudreAvecTp(r, m);
   return r;
 }
 

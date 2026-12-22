@@ -38,9 +38,12 @@ export function cleAutreSemestre(semestre, filiere) {
   return `${semestre === 'S1' ? 'S2' : 'S1'}|${filiere}`;
 }
 
-/** A TP marked `tpSemestre: 2` is not held yet in S1: unchecked there. */
-export function avecTpParDefaut(matiere, semestre) {
-  return Boolean(matiere.tp) && !(matiere.tpSemestre === 2 && semestre === 'S1');
+/**
+ * A `tpVariable` TP is held in S1 or S2 depending on the school: we can't
+ * guess which, so it starts unchecked and the student ticks the right one.
+ */
+export function avecTpParDefaut(matiere) {
+  return Boolean(matiere.tp) && !matiere.tpVariable;
 }
 
 /**
@@ -48,8 +51,8 @@ export function avecTpParDefaut(matiere, semestre) {
  * saved `true` without any choice: that default is dropped unless a TP mark
  * was typed.
  */
-export function resoudreAvecTp(row, matiere, semestre) {
-  const parDefaut = avecTpParDefaut(matiere, semestre);
+export function resoudreAvecTp(row, matiere) {
+  const parDefaut = avecTpParDefaut(matiere);
   if (typeof row.avecTP !== 'boolean') return parDefaut;
   if (row.avecTP && !parDefaut && !row.tpChoisi && num(row.tp) == null) return false;
   return row.avecTP;

@@ -75,18 +75,25 @@ test.describe('Calculateur et places', () => {
     await expect(page.locator('#sim-list')).not.toContainText('Aucun programme');
   });
 
-  test('1ère année : au S1, un TP du semestre 2 n’est pas coché', async ({ page }) => {
+  test('1ère année : le TP de chimie se coche au semestre de son établissement', async ({ page }) => {
     await page.goto('/calculateur');
     await page.getByRole('button', { name: /Notes à viser/i }).click();
     await page.getByRole('button', { name: /1ère année/i }).click();
 
     const chimie = page.locator('#a1-matieres > *', { hasText: 'Chimie générale' }).first();
+    const caseTp = chimie.getByRole('checkbox', { name: /avec TP/ });
+    await expect(chimie).toContainText('TP au S1 ou au S2 selon l\'établissement');
     await chimie.getByRole('button', { name: /Détailler/ }).click();
-    await expect(chimie.getByRole('checkbox', { name: /avec TP/ })).not.toBeChecked();
+    await expect(caseTp).not.toBeChecked();
+    await caseTp.click();
+    await expect(caseTp).toBeChecked();
 
     await page.locator('#a1-sem').getByRole('button', { name: 'Semestre 2' }).click();
     await chimie.getByRole('button', { name: /Détailler/ }).click();
-    await expect(chimie.getByRole('checkbox', { name: /avec TP/ })).toBeChecked();
+    await expect(caseTp).not.toBeChecked();
+
+    await page.locator('#a1-sem').getByRole('button', { name: 'Semestre 1' }).click();
+    await expect(caseTp).toBeChecked();
   });
 
   test('la page des places trouve Polytechnique', async ({ page }) => {

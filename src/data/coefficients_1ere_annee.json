@@ -30,8 +30,8 @@
           "nom": "Chimie générale",
           "coef": 4,
           "tp": true,
-          "tpSemestre": 2,
-          "note": "TP du semestre 2"
+          "tpVariable": true,
+          "note": "TP au S1 ou au S2 selon l'établissement (case « avec TP » dans Détailler)"
         },
         {
           "nom": "Informatique",
@@ -81,9 +81,7 @@
         {
           "nom": "Mécanique des solides indéformables (MSI)",
           "coef": 5,
-          "tp": true,
-          "tpSemestre": 2,
-          "note": "MSI 65 % + Automatique 35 % (S1) · TP du semestre 2"
+          "note": "MSI 65 % + Automatique 35 % (S1)"
         },
         {
           "nom": "Français",
@@ -116,8 +114,8 @@
           "nom": "Chimie générale",
           "coef": 4,
           "tp": true,
-          "tpSemestre": 2,
-          "note": "TP du semestre 2"
+          "tpVariable": true,
+          "note": "TP au S1 ou au S2 selon l'établissement (case « avec TP » dans Détailler)"
         },
         {
           "nom": "Informatique",
@@ -126,9 +124,7 @@
         {
           "nom": "Mécanique des solides indéformables (MSI)",
           "coef": 5,
-          "tp": true,
-          "tpSemestre": 2,
-          "note": "MSI 65 % + Automatique 35 % · TP du semestre 2"
+          "note": "MSI 65 % + Automatique 35 %"
         },
         {
           "nom": "Conception mécanique",

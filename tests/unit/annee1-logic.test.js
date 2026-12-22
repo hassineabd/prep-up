@@ -91,33 +91,34 @@ describe('cleAutreSemestre', () => {
   });
 });
 
-describe('TP du semestre 2', () => {
-  const chimie = { nom: 'Chimie', coef: 4, tp: true, tpSemestre: 2 };
-  const info = { nom: 'Info', coef: 2, tp: true };
+describe('case « avec TP »', () => {
+  const chimie = { nom: 'Chimie', coef: 4, tp: true, tpVariable: true };
+  const physique = { nom: 'Physique', coef: 8, tp: true };
 
-  it('n’est coché par défaut qu’au S2', () => {
-    expect(avecTpParDefaut(chimie, 'S1')).toBe(false);
-    expect(avecTpParDefaut(chimie, 'S2')).toBe(true);
-    expect(avecTpParDefaut(info, 'S1')).toBe(true);
-    expect(avecTpParDefaut({ nom: 'Maths', coef: 8 }, 'S1')).toBe(false);
+  it('n’est pas cochée d’office quand le semestre du TP dépend de l’établissement', () => {
+    expect(avecTpParDefaut(chimie)).toBe(false);
+    expect(avecTpParDefaut(physique)).toBe(true);
+    expect(avecTpParDefaut({ nom: 'Maths', coef: 8 })).toBe(false);
   });
 
   it('corrige un ancien « avec TP » enregistré sans choix ni note', () => {
-    expect(resoudreAvecTp({ avecTP: true }, chimie, 'S1')).toBe(false);
+    expect(resoudreAvecTp({ avecTP: true }, chimie)).toBe(false);
   });
 
   it('respecte une case cochée ou une note de TP saisie', () => {
-    expect(resoudreAvecTp({ avecTP: true, tpChoisi: true }, chimie, 'S1')).toBe(true);
-    expect(resoudreAvecTp({ avecTP: true, tp: 14 }, chimie, 'S1')).toBe(true);
-    expect(resoudreAvecTp({ avecTP: false, tpChoisi: true }, info, 'S1')).toBe(false);
+    expect(resoudreAvecTp({ avecTP: true, tpChoisi: true }, chimie)).toBe(true);
+    expect(resoudreAvecTp({ avecTP: true, tp: 14 }, chimie)).toBe(true);
+    expect(resoudreAvecTp({ avecTP: false, tpChoisi: true }, physique)).toBe(false);
   });
 
-  it('marque toutes les matières annotées « TP du semestre 2 »', () => {
-    const annotees = Object.values(coefficients.filieres)
-      .flatMap((filiere) => JSON.stringify(filiere).match(/\{[^{}]*TP du semestre 2[^{}]*\}/g) || [])
-      .map((texte) => JSON.parse(texte));
-    expect(annotees.length).toBeGreaterThan(0);
-    for (const matiere of annotees) expect(matiere.tpSemestre, matiere.nom).toBe(2);
+  it('données : TP de chimie générale variable, aucun TP en MSI', () => {
+    const toutes = Object.values(coefficients.filieres).flatMap((f) => f.matieres);
+    const generales = toutes.filter((m) => m.nom === 'Chimie générale');
+    expect(generales).toHaveLength(2);
+    for (const m of generales) expect(m).toMatchObject({ tp: true, tpVariable: true });
+    const msi = toutes.filter((m) => m.nom.includes('(MSI)'));
+    expect(msi).toHaveLength(3);
+    for (const m of msi) expect(m.tp).toBeUndefined();
   });
 });
 
