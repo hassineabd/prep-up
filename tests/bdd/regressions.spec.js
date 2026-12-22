@@ -93,7 +93,7 @@ test.describe('Calculateur et places', () => {
     await page.goto('/places-2026');
     await page.locator('#places-search').fill('polytechnique');
 
-    await expect(page.locator('#places-list')).toContainText('EPT - École Tunisienne des Techniques (Polytechnique)');
+    await expect(page.locator('#places-list')).toContainText('EPT - École Polytechnique de Tunisie');
   });
 });
 
