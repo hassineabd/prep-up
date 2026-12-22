@@ -13,7 +13,8 @@ import {
   snapshot,
   toggleFavInList,
 } from './lib/ressources-logic.js';
-import { CONTACT_EMAIL, endpointAjax, endpointPost } from './lib/contact.js';
+import { CONTACT_EMAIL, endpointAjax, endpointPost, envoiRefuse } from './lib/contact.js';
+import { fermerSurLeFond } from './lib/dialog.js';
 import { afficherBandeauNavigateur } from './navigateur.js';
 
 // ---------------------------------------------------------------------------
@@ -93,20 +94,26 @@ const submitFiliereEl = document.getElementById('submit-filiere');
 const submitAnneeEl = document.getElementById('submit-annee');
 const submitErrorEl = document.getElementById('submit-error');
 
+// La filière et l'année suivent la page, tant que la personne ne les a pas
+// choisies elle-même dans la fenêtre : la rouvrir ne doit pas écraser son choix.
+let filiereChoisie = false;
+let anneeChoisie = false;
+submitFiliereEl?.addEventListener('change', () => { filiereChoisie = true; });
+submitAnneeEl?.addEventListener('change', () => { anneeChoisie = true; });
+submitFormEl.addEventListener('reset', () => { filiereChoisie = false; anneeChoisie = false; });
+
 submitLinkEl.addEventListener('click', () => {
   submitErrorEl.hidden = true;
-  if (submitFiliereEl && FILIERES.includes(state.filiere)) {
+  if (submitFiliereEl && !filiereChoisie && FILIERES.includes(state.filiere)) {
     submitFiliereEl.value = state.filiere;
   }
-  if (submitAnneeEl && state.annee) {
+  if (submitAnneeEl && !anneeChoisie && state.annee) {
     submitAnneeEl.value = state.annee;
   }
   modalEl.showModal();
 });
 modalCancelEl.addEventListener('click', () => modalEl.close());
-modalEl.addEventListener('click', (e) => {
-  if (e.target === modalEl) modalEl.close();
-});
+fermerSurLeFond(modalEl);
 
 if (CONTACT_EMAIL) {
   submitFormEl.dataset.ajaxEndpoint = endpointAjax();
@@ -211,7 +218,7 @@ submitFormEl.addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     try {
       const payload = await res.json();
-      if (payload && payload.success === false) throw new Error('submit failed');
+      if (envoiRefuse(payload)) throw new Error('submit failed');
     } catch (parseErr) {
       if (!(parseErr instanceof SyntaxError)) throw parseErr;
     }

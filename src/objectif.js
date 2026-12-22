@@ -188,6 +188,40 @@ function fmtNote(n) {
   return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
 }
 
+// The "il te faut" readout of one matière. Kept apart from renderMatieres so a
+// keystroke can refresh it without rebuilding the field being typed into.
+function renderNeed(need, nom, res) {
+  const note = state.notes[nom];
+  const filled = typeof note === 'number' && !isNaN(note);
+  need.className = 'obj-need';
+  need.textContent = '';
+
+  if (!res || !('rows' in res)) return; // no target / no data / rang out of range
+  if (filled) {
+    need.textContent = 'saisi';
+    need.classList.add('is-set');
+  } else if (res.status === 'unreachable') {
+    need.textContent = '> 20';
+    need.classList.add('is-bad');
+  } else if (res.status === 'already-there') {
+    need.textContent = 'libre';
+    need.classList.add('is-good');
+  } else if (typeof res.needed === 'number') {
+    need.textContent = `il te faut ${fmtNote(res.needed)}`;
+    need.classList.add(res.needed > 16 ? 'is-hard' : 'is-need');
+  }
+}
+
+// A note changed: the fields stay as they are, only the readouts move.
+// Rebuilding them here would drop the "9." of "9.75" halfway through typing.
+function refreshReadouts() {
+  const res = compute();
+  renderResult(res);
+  elMatieres.querySelectorAll('.obj-row').forEach((row) => {
+    renderNeed(row.querySelector('.obj-need'), row.dataset.matiere, res);
+  });
+}
+
 function renderMatieres(res) {
   elMatieres.innerHTML = '';
   const { matieres } = currentCoefs();
@@ -195,6 +229,7 @@ function renderMatieres(res) {
   for (const [nom, coef] of Object.entries(matieres)) {
     const row = document.createElement('div');
     row.className = 'matiere-row obj-row';
+    row.dataset.matiere = nom;
 
     const label = document.createElement('label');
     label.textContent = nom;
@@ -205,25 +240,7 @@ function renderMatieres(res) {
     coefSpan.textContent = `coef ${coef}`;
 
     const need = document.createElement('span');
-    need.className = 'obj-need';
-    const note = state.notes[nom];
-    const filled = typeof note === 'number' && !isNaN(note);
-
-    if (!res || !('rows' in res)) { // no target / no data / rang out of range
-      need.textContent = '';
-    } else if (filled) {
-      need.textContent = 'saisi';
-      need.classList.add('is-set');
-    } else if (res.status === 'unreachable') {
-      need.textContent = '> 20';
-      need.classList.add('is-bad');
-    } else if (res.status === 'already-there') {
-      need.textContent = 'libre';
-      need.classList.add('is-good');
-    } else if (typeof res.needed === 'number') {
-      need.textContent = `il te faut ${fmtNote(res.needed)}`;
-      need.classList.add(res.needed > 16 ? 'is-hard' : 'is-need');
-    }
+    renderNeed(need, nom, res);
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -233,7 +250,7 @@ function renderMatieres(res) {
     input.step = '0.25';
     input.placeholder = '-';
     input.inputMode = 'decimal';
-    if (filled) input.value = note;
+    if (typeof state.notes[nom] === 'number') input.value = state.notes[nom];
     input.addEventListener('input', () => {
       const val = parseFloat(input.value);
       if (input.value === '') {
@@ -246,7 +263,7 @@ function renderMatieres(res) {
         input.classList.remove('invalid');
         state.notes[nom] = val;
       }
-      renderAll({ keepFocus: input.id });
+      refreshReadouts();
     });
 
     row.appendChild(label);
@@ -318,20 +335,11 @@ function renderResult(res) {
   elVerdict.textContent = txt;
 }
 
-function renderAll(opts = {}) {
+function renderAll() {
   const res = compute();
   renderResult(res);
   renderSchoolPicker();
   renderMatieres(res);
-  if (opts.keepFocus) {
-    const el = document.getElementById(opts.keepFocus);
-    if (el) {
-      const v = el.value;
-      el.focus();
-      // keep the caret at the end after the re-render
-      try { el.setSelectionRange(v.length, v.length); } catch (e) {}
-    }
-  }
 }
 
 function init() {

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import coefficients from '../../src/data/coefficients_1ere_annee.json' with { type: 'json' };
 import {
+  avecTpParDefaut,
+  cleAutreSemestre,
   computeAnnual,
   computeSemester,
   effectiveMoy,
   moyFromComponents,
   PONDERATION,
+  resoudreAvecTp,
 } from '../../src/lib/annee1-logic.js';
 
 describe('moyFromComponents', () => {
@@ -75,5 +79,43 @@ describe('computeAnnual', () => {
   it('applies (2×S1 + 3×S2) / 5 formula', () => {
     expect(computeAnnual(12, 14)).toBeCloseTo((2 * 12 + 3 * 14) / 5, 5);
     expect(computeAnnual(null, 14)).toBeNull();
+  });
+});
+
+describe('cleAutreSemestre', () => {
+  it('garde une moyenne par semestre absent et par filière', () => {
+    expect(cleAutreSemestre('S1', 'MP')).toBe('S2|MP');
+    expect(cleAutreSemestre('S2', 'MP')).toBe('S1|MP');
+    expect(cleAutreSemestre('S1', 'PC')).not.toBe(cleAutreSemestre('S1', 'MP'));
+  });
+});
+
+describe('TP du semestre 2', () => {
+  const chimie = { nom: 'Chimie', coef: 4, tp: true, tpSemestre: 2 };
+  const info = { nom: 'Info', coef: 2, tp: true };
+
+  it('n’est coché par défaut qu’au S2', () => {
+    expect(avecTpParDefaut(chimie, 'S1')).toBe(false);
+    expect(avecTpParDefaut(chimie, 'S2')).toBe(true);
+    expect(avecTpParDefaut(info, 'S1')).toBe(true);
+    expect(avecTpParDefaut({ nom: 'Maths', coef: 8 }, 'S1')).toBe(false);
+  });
+
+  it('corrige un ancien « avec TP » enregistré sans choix ni note', () => {
+    expect(resoudreAvecTp({ avecTP: true }, chimie, 'S1')).toBe(false);
+  });
+
+  it('respecte une case cochée ou une note de TP saisie', () => {
+    expect(resoudreAvecTp({ avecTP: true, tpChoisi: true }, chimie, 'S1')).toBe(true);
+    expect(resoudreAvecTp({ avecTP: true, tp: 14 }, chimie, 'S1')).toBe(true);
+    expect(resoudreAvecTp({ avecTP: false, tpChoisi: true }, info, 'S1')).toBe(false);
+  });
+
+  it('marque toutes les matières annotées « TP du semestre 2 »', () => {
+    const annotees = Object.values(coefficients.filieres)
+      .flatMap((filiere) => JSON.stringify(filiere).match(/\{[^{}]*TP du semestre 2[^{}]*\}/g) || [])
+      .map((texte) => JSON.parse(texte));
+    expect(annotees.length).toBeGreaterThan(0);
+    for (const matiere of annotees) expect(matiere.tpSemestre, matiere.nom).toBe(2);
   });
 });

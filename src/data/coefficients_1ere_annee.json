@@ -30,6 +30,7 @@
           "nom": "Chimie générale",
           "coef": 4,
           "tp": true,
+          "tpSemestre": 2,
           "note": "TP du semestre 2"
         },
         {
@@ -81,6 +82,7 @@
           "nom": "Mécanique des solides indéformables (MSI)",
           "coef": 5,
           "tp": true,
+          "tpSemestre": 2,
           "note": "MSI 65 % + Automatique 35 % (S1) · TP du semestre 2"
         },
         {
@@ -114,6 +116,7 @@
           "nom": "Chimie générale",
           "coef": 4,
           "tp": true,
+          "tpSemestre": 2,
           "note": "TP du semestre 2"
         },
         {
@@ -124,6 +127,7 @@
           "nom": "Mécanique des solides indéformables (MSI)",
           "coef": 5,
           "tp": true,
+          "tpSemestre": 2,
           "note": "MSI 65 % + Automatique 35 % · TP du semestre 2"
         },
         {

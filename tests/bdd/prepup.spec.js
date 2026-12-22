@@ -71,6 +71,99 @@ test.describe('Feature: Calculateur de rang', () => {
     await expect(page.locator('#sim-rank-input')).toHaveValue('500');
     await expect(page.locator('#sim-list')).toBeVisible();
   });
+
+  test('Scenario: Student adds a programme to the wishlist', async ({ page }) => {
+    await page.getByRole('button', { name: /Simulateur de rang/i }).click();
+    await page.locator('#sim-rank-input').fill('500');
+
+    // When I add the first programme of the list
+    await page.locator('#sim-list .sim-add').first().click();
+
+    // Then it shows up in my wishlist with its places and rank
+    await expect(page.locator('#sim-wishlist .sim-wishlist li')).toHaveCount(1);
+    await expect(page.locator('#sim-wishlist .wl-meta')).toContainText('places');
+  });
+
+  test('Scenario: Rank and filière reach the simulator together', async ({ page }) => {
+    const fillNotes = async (value) => {
+      for (const input of await page.locator('#matieres input').all()) await input.fill(value);
+    };
+    const openTab = (name) => page.locator('#calc-tabs button', { hasText: name }).click();
+    const activeTrack = page.locator('.sim-track button.active');
+
+    // Given I computed a rank in MP and opened the simulator
+    await fillNotes('12');
+    await openTab('Simulateur de rang');
+    await expect(activeTrack).toHaveText('MP');
+    const mpRank = await page.locator('#sim-rank-input').inputValue();
+
+    // When I compute another rank in PC and come back
+    await openTab('Calculer mon rang');
+    await page.locator('#filiere-select button', { hasText: 'PC' }).click();
+    await fillNotes('14');
+    await openTab('Simulateur de rang');
+
+    // Then both the filière and the rank are the PC ones
+    await expect(activeTrack).toHaveText('PC');
+    await expect(page.locator('#sim-rank-input')).not.toHaveValue(mpRank);
+
+    // And a filière and rank I set by hand survive a detour through another tab
+    await page.locator('.sim-track button', { hasText: 'BG' }).click();
+    await page.locator('#sim-rank-input').fill('77');
+    await openTab('Notes à viser');
+    await openTab('Simulateur de rang');
+    await expect(activeTrack).toHaveText('BG');
+    await expect(page.locator('#sim-rank-input')).toHaveValue('77');
+  });
+});
+
+test.describe('Feature: Notes à viser', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/calculateur');
+    await page.locator('#calc-tabs button', { hasText: 'Notes à viser' }).click();
+  });
+
+  test('Scenario: Student types a decimal note key by key', async ({ page }) => {
+    await page.locator('#obj-rank-input').fill('300');
+    const note = page.locator('#obj-matieres input').first();
+
+    await note.pressSequentially('9.75');
+
+    await expect(note).toHaveValue('9.75');
+    await expect(note).toBeFocused();
+    await expect(page.locator('#obj-matieres .obj-need').first()).toHaveText('saisi');
+  });
+
+  test('Scenario: 1ère année, the other semester accepts two digits', async ({ page }) => {
+    await page.locator('#obj-mode-switch button', { hasText: '1ère année' }).click();
+    const other = page.locator('#a1-other-sem');
+    for (const input of await page.locator('#a1-matieres .a1-moy-input').all()) await input.fill('10');
+
+    await other.pressSequentially('14');
+
+    await expect(other).toHaveValue('14');
+    await expect(other).toBeFocused();
+    await expect(page.locator('#a1-annual .a1-annual-out')).toContainText('S2 14');
+  });
+
+  test('Scenario: 1ère année, each semester and filière keeps its own average', async ({ page }) => {
+    await page.locator('#obj-mode-switch button', { hasText: '1ère année' }).click();
+    const other = page.locator('#a1-other-sem');
+    const semester = (n) => page.locator('#a1-sem button', { hasText: `Semestre ${n}` }).click();
+
+    // Given I typed my S2 average while looking at S1
+    await other.fill('16');
+
+    // Then it is not offered as my S1 average
+    await semester(2);
+    await expect(other).toHaveValue('');
+    await semester(1);
+    await expect(other).toHaveValue('16');
+
+    // And it does not follow me to another filière
+    await page.locator('#a1-filiere button', { hasText: 'PC' }).click();
+    await expect(other).toHaveValue('');
+  });
 });
 
 test.describe('Feature: Ressources', () => {
