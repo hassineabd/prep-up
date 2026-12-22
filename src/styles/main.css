@@ -3161,3 +3161,24 @@ html[lang="ar"] .aa-langue:lang(fr) { font-family: var(--font-display); }
   line-height: 1.45;
   color: var(--text-dim);
 }
+
+/* ---------- pages légales (confidentialité, mentions légales) ---------- */
+/* Pas une des cartes de AUTO_REVEAL (src/ui.js) : le texte reste lisible sans attendre le défilement. */
+.legal-bloc {
+  margin: 0 0 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.legal-bloc h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--text); }
+.legal-bloc p { margin: 0 0 8px; }
+.legal-bloc ul { margin: 0 0 8px; padding-left: 18px; }
+.legal-bloc li { margin-bottom: 6px; }
+.legal-bloc > :last-child, .legal-bloc li:last-child { margin-bottom: 0; }
+.legal-bloc a { color: var(--accent); overflow-wrap: anywhere; }
+.legal-bloc a:hover { text-decoration: underline; }
+.legal-bloc .legal-liens { margin-top: 14px; }

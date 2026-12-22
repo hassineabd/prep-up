@@ -16,6 +16,8 @@ const REGLES = [
   [/^places-2026\.html$|^src\/places\.js$|^src\/data\/places2026\.json$/, '/places-2026'],
   [/^chapitres-concours\.html$|^src\/chapitres\.js$|^src\/lib\/chapitres-logic\.js$|^src\/data\/chapitres_concours_[a-z]+\.json$/, '/chapitres-concours'],
   [/^apprendre-a-apprendre\.html$|^src\/apprendre\.js$|^src\/lib\/apprendre-[a-z0-9-]+\.js$|^public\/og-apprendre\./, '/apprendre-a-apprendre'],
+  [/^confidentialite\.html$/, '/confidentialite'],
+  [/^mentions-legales\.html$/, '/mentions-legales'],
   // commun à tout le site : toutes les pages changent
   [/^src\/styles\/|^src\/(ui|feedback|icons|search|analytics)\.js$|^src\/lib\/feedback-logic\.js$|^public\/(icons\.svg|logo\.(png|svg)|og-image\.(png|svg)|sitemap\.xml)$|^vite\.config\.js$|^vercel\.json$|^scripts\/prerender\.mjs$|^package(-lock)?\.json$/, '*'],
 ];

@@ -22,6 +22,8 @@
 - https://prep-upp.com/ressources : Ressources prépa : cours, TD, DS et sujets de concours par filière et matière
 - https://prep-upp.com/chapitres-concours : Chapitres concours prépa Tunisie, historique des chapitres MP, PC, T et BG aux sessions 2017–2026
 - https://prep-upp.com/apprendre-a-apprendre : Apprendre à apprendre, 7 méthodes de révision pour la prépa (rappel actif, répétition espacée, sommeil, Pomodoro), avec test rapide et planificateur de révisions, en français et en arabe (?lang=ar)
+- https://prep-upp.com/confidentialite : Confidentialité et cookies (formulaires, stockage du navigateur, mesure d'audience, publicité)
+- https://prep-upp.com/mentions-legales : Mentions légales et droits d'auteur (éditeur, hébergeur, demande de retrait d'un document)
 - https://prep-upp.com/#contact : Contact (sur l'accueil) : Prep'Up est fait par Rayen, passé par la prépa ; contact par mail et Instagram (@prep__upp)
 
 ## Apprendre à apprendre (méthodes de révision pour la prépa)

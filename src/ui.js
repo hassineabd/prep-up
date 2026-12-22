@@ -4,6 +4,7 @@
 import { iconEl } from './icons.js';
 // Bouton de retour + micro-sondage : présents sur toutes les pages.
 import './feedback.js';
+import { CONTACT_EMAIL } from './lib/contact.js';
 
 // ---------- Vercel Web Analytics ----------
 import { inject } from '@vercel/analytics';
@@ -12,6 +13,16 @@ inject();
 // ---------- Vercel Speed Insights ----------
 import { injectSpeedInsights } from '@vercel/speed-insights';
 injectSpeedInsights();
+
+// ---------- liens « par email » (pages légales) ----------
+// Comme sur l'accueil : l'adresse n'est écrite en clair qu'une fois la page
+// chargée, et le lien ouvre Gmail sur un nouveau message plutôt qu'un mailto:.
+document.querySelectorAll('a[data-courriel]').forEach((lien) => {
+  lien.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`;
+  lien.target = '_blank';
+  lien.rel = 'noopener';
+  lien.textContent = CONTACT_EMAIL;
+});
 
 // ---------- theme: locked to dark ----------
 document.documentElement.dataset.theme = 'dark';

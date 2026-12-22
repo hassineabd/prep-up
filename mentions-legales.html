@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mentions légales et droits d'auteur | Prep'Up</title>
+    <meta name="description" content="Mentions légales de Prep'Up : éditeur, hébergeur, droits d'auteur sur les documents et comment demander un retrait." />
+    <link rel="canonical" href="https://prep-upp.com/mentions-legales" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prep'Up" />
+    <meta property="og:title" content="Mentions légales et droits d'auteur | Prep'Up" />
+    <meta property="og:description" content="Éditeur, hébergeur, droits d'auteur sur les documents et demande de retrait." />
+    <meta property="og:url" content="https://prep-upp.com/mentions-legales" />
+    <meta property="og:image" content="https://prep-upp.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Mentions légales et droits d'auteur | Prep'Up" />
+    <meta name="twitter:description" content="Éditeur, hébergeur, droits d'auteur sur les documents et demande de retrait." />
+    <meta name="twitter:image" content="https://prep-upp.com/og-image.png" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+    <header class="site">
+      <a class="brand" href="/"><img class="brand-logo" src="/logo.png" alt="Prep'Up" />Prep<span>'Up</span></a>
+      <nav>
+        <a class="back" href="/">&larr; Accueil</a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#i-moon"/></svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <h1>Mentions légales et <span class="grad-text">droits d'auteur</span></h1>
+      <p class="subtitle">Qui fait Prep'Up et à qui sont les documents.</p>
+
+      <section class="legal-bloc">
+        <h2>Éditeur</h2>
+        <p>Prep'Up, fait par Rayen, passé par la prépa.</p>
+        <p>Contact : <a data-courriel href="/#contact">par email</a> ou <a href="https://www.instagram.com/prep__upp/" target="_blank" rel="noopener me">Instagram @prep__upp</a>.</p>
+      </section>
+
+      <section class="legal-bloc">
+        <h2>Hébergeur</h2>
+        <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
+      </section>
+
+      <section class="legal-bloc">
+        <h2>Le service</h2>
+        <p>Prep'Up est gratuit.</p>
+        <p>Les résultats sont indicatifs ; les textes officiels font foi.</p>
+      </section>
+
+      <section class="legal-bloc">
+        <h2>Documents</h2>
+        <p>Ils appartiennent à leurs auteurs.</p>
+        <p>La plupart sont hébergés ailleurs, quelques PDF le sont ici.</p>
+      </section>
+
+      <section class="legal-bloc" id="retrait">
+        <h2>Demander un retrait</h2>
+        <p>Écris <a data-courriel href="/#contact">par email</a> avec :</p>
+        <ul>
+          <li>le titre du document et son lien ;</li>
+          <li>ton lien avec lui : auteur, éditeur ou établissement.</li>
+        </ul>
+      </section>
+
+      <section class="legal-bloc">
+        <h2>Proposer un document</h2>
+        <p>Envoie seulement ce que tu as le droit de partager.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <nav class="site-footer-nav" aria-label="Outils Prep'Up">
+        <a href="/">Accueil</a>
+        <a href="/calculateur">Calculateur de rang</a>
+        <a href="/places-2026">Places 2026</a>
+        <a href="/ressources">Ressources</a>
+        <a href="/chapitres-concours">Chapitres du concours</a>
+        <a href="/apprendre-a-apprendre">Apprendre à apprendre</a>
+        <a href="/#contact">Contact</a>
+        <a href="/confidentialite">Confidentialité</a>
+        <a href="/mentions-legales" aria-current="page">Mentions légales</a>
+      </nav>
+      <span class="grad-text">Prep'Up</span>
+    </footer>
+    <script type="module" src="/src/analytics.js"></script>
+    <script type="module" src="/src/ui.js"></script>
+  </body>
+</html>

@@ -8,9 +8,9 @@
 // raison que les étoiles de favori des ressources.
 //
 // La croix de la pastille la masque pour la vue en cours seulement : elle
-// revient au rechargement. Le micro-sondage, lui, ne se pose pas sur
-// l'accueil. Le pied de page est réservé aux outils du site : pas de lien
-// « Une idée ? » à côté d'eux.
+// revient au rechargement. Le micro-sondage, lui, ne se pose ni sur
+// l'accueil ni sur les pages légales. Le pied de page est réservé aux outils
+// du site : pas de lien « Une idée ? » à côté d'eux.
 
 import { iconEl } from './icons.js';
 import { endpointAjax, envoiRefuse } from './lib/contact.js';
@@ -20,8 +20,8 @@ import {
   TYPES,
   clePage,
   contexte,
-  estAccueil,
   peutEnvoyer,
+  sansSondage,
   urlSansPisteurs,
   validerRetour,
 } from './lib/feedback-logic.js';
@@ -297,7 +297,7 @@ function construireBouton() {
 function construireSondage() {
   const footer = document.querySelector('.site-footer');
   if (!footer) return;
-  if (estAccueil(location.pathname)) return;
+  if (sansSondage(location.pathname)) return;
   const cle = clePage(location.pathname);
   if (lire(cle)) return; // déjà répondu sur cette page
 

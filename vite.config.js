@@ -7,6 +7,8 @@ const CLEAN_URL_PAGES = new Set([
   '/places-2026',
   '/chapitres-concours',
   '/apprendre-a-apprendre',
+  '/confidentialite',
+  '/mentions-legales',
 ]);
 
 function cleanUrlsPlugin() {
@@ -52,6 +54,8 @@ export default defineConfig({
         places: resolve(__dirname, 'places-2026.html'),
         chapitres: resolve(__dirname, 'chapitres-concours.html'),
         apprendre: resolve(__dirname, 'apprendre-a-apprendre.html'),
+        confidentialite: resolve(__dirname, 'confidentialite.html'),
+        mentions: resolve(__dirname, 'mentions-legales.html'),
       },
     },
   },
