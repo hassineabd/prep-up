@@ -80,3 +80,11 @@ export function clePage(pathname) {
 export function estAccueil(pathname) {
   return normaliser(pathname) === '';
 }
+
+// Les pages légales se consultent, elles ne « servent » pas comme un outil :
+// pas de micro-sondage là non plus.
+const PAGES_LEGALES = ['/confidentialite', '/mentions-legales'];
+
+export function sansSondage(pathname) {
+  return estAccueil(pathname) || PAGES_LEGALES.includes(normaliser(pathname));
+}
