@@ -72,7 +72,9 @@
         {
           "nom": "Chimie",
           "coef": 6,
-          "note": "Chimie générale 70 % + chimie organique 30 % (S2)"
+          "tp": true,
+          "tpVariable": true,
+          "note": "Chimie générale 70 % + chimie organique 30 % (S2) · TP au S1 ou au S2 selon l'établissement (case « avec TP » dans Détailler)"
         },
         {
           "nom": "Informatique",

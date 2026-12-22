@@ -111,11 +111,11 @@ describe('case « avec TP »', () => {
     expect(resoudreAvecTp({ avecTP: false, tpChoisi: true }, physique)).toBe(false);
   });
 
-  it('données : TP de chimie générale variable, aucun TP en MSI', () => {
+  it('données : TP de chimie variable dans chaque filière, aucun TP en MSI', () => {
     const toutes = Object.values(coefficients.filieres).flatMap((f) => f.matieres);
-    const generales = toutes.filter((m) => m.nom === 'Chimie générale');
-    expect(generales).toHaveLength(2);
-    for (const m of generales) expect(m).toMatchObject({ tp: true, tpVariable: true });
+    const chimies = toutes.filter((m) => m.nom.startsWith('Chimie'));
+    expect(chimies).toHaveLength(3);
+    for (const m of chimies) expect(m).toMatchObject({ tp: true, tpVariable: true });
     const msi = toutes.filter((m) => m.nom.includes('(MSI)'));
     expect(msi).toHaveLength(3);
     for (const m of msi) expect(m.tp).toBeUndefined();
