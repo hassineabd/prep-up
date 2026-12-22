@@ -1,5 +1,5 @@
 // Shared UI: theme toggle, scroll reveal (site-wide), count-up stats.
-// The initial theme is set by the inline snippet in each page's <head>.
+// The theme is dark from the first paint: <html data-theme="dark"> in each page.
 
 import { iconEl } from './icons.js';
 // Bouton de retour + micro-sondage : présents sur toutes les pages.
@@ -44,7 +44,10 @@ const io = new IntersectionObserver(
       }
     }
   },
-  { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+  // threshold 0 : une part de la carte ne peut pas servir de seuil. Une longue
+  // liste (favoris) ne montre jamais 8 % d'elle-même sur un petit écran et
+  // restait invisible.
+  { threshold: 0, rootMargin: '0px 0px -30px 0px' }
 );
 
 function watch(el) {

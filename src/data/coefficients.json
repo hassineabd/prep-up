@@ -4,39 +4,39 @@
     "MP": {
       "total": 44,
       "matieres": {
-        "Mathematiques I": 10,
-        "Mathematiques II": 6,
+        "Mathématiques I": 10,
+        "Mathématiques II": 6,
         "Physique": 10,
-        "STA (Systemes techniques automatises)": 4,
+        "STA (Systèmes techniques automatisés)": 4,
         "Informatique": 4,
         "Chimie inorganique": 4,
-        "Francais": 3,
+        "Français": 3,
         "Anglais": 3
       }
     },
     "PC": {
       "total": 44,
       "matieres": {
-        "Mathematiques": 11,
+        "Mathématiques": 11,
         "Physique": 12,
-        "STA (Systemes techniques automatises)": 4,
+        "STA (Systèmes techniques automatisés)": 4,
         "Chimie inorganique": 4,
         "Informatique": 4,
         "Chimie organique": 3,
-        "Francais": 3,
+        "Français": 3,
         "Anglais": 3
       }
     },
     "T": {
       "total": 46,
       "matieres": {
-        "Mathematiques": 10,
+        "Mathématiques": 10,
         "Physique": 10,
-        "CFM (Conception et fabrication mecanique)": 6,
-        "STA (Systemes techniques automatises)": 6,
+        "CFM (Conception et fabrication mécanique)": 6,
+        "STA (Systèmes techniques automatisés)": 6,
         "Informatique": 4,
         "Chimie inorganique": 4,
-        "Francais": 3,
+        "Français": 3,
         "Anglais": 3
       },
       "correction_appliquee": "Mathematiques = 10 (pas 11). Total = 46 (pas 47). Corrige le 02/07/2026 apres verification croisee du Guide du candidat Session 2021 ET Session 2026."
@@ -44,15 +44,15 @@
     "BG": {
       "total": 44,
       "matieres": {
-        "Mathematiques": 7,
+        "Mathématiques": 7,
         "Physique": 5,
-        "Biochimie/Biologie cellulaire/Genetique": 4.5,
+        "Biochimie/Biologie cellulaire/Génétique": 4.5,
         "Biologie animale et physiologie animale": 4.5,
-        "Biologie vegetale/Botanique/Physiologie vegetale": 4.5,
-        "Geologie": 4.5,
+        "Biologie végétale/Botanique/Physiologie végétale": 4.5,
+        "Géologie": 4.5,
         "Informatique": 4,
         "Anglais": 3,
-        "Francais": 3,
+        "Français": 3,
         "Chimie inorganique": 2,
         "Chimie organique": 2
       }

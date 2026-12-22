@@ -1,3 +1,4 @@
+import { garderLeFocus } from './lib/focus.js';
 import data from './data/places2026.json' with { type: 'json' };
 import { normalizeText } from './search.js';
 
@@ -32,7 +33,8 @@ searchEl.addEventListener('input', () => {
   renderList();
 });
 
-function renderFiliereButtons() {
+function renderFiliereButtons() { garderLeFocus([filiereSelectEl], dessinerFilieres); }
+function dessinerFilieres() {
   filiereSelectEl.innerHTML = '';
   for (const f of FILIERES) {
     const btn = document.createElement('button');

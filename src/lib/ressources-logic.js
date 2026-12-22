@@ -160,5 +160,9 @@ export function validateProposal(link, files, { filiere = 'x', annee = 'x' } = {
   if (!trimmed && !hasFile) {
     return { ok: false, reason: 'missing' };
   }
+  const file = hasFile ? files[0] : null;
+  if (file && (file.name || file.type) && file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name || '')) {
+    return { ok: false, reason: 'not-pdf' };
+  }
   return { ok: true };
 }

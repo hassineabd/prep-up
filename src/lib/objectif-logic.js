@@ -21,6 +21,12 @@ export function resolveSchoolRank(programme, track, preferYear) {
   return null;
 }
 
+/** Rank to aim for a school, never beyond the candidates ranked that session. */
+export function rangAViser(rang, filiere, distribution) {
+  const classes = distribution.filieres[filiere]?.classes;
+  return classes ? Math.min(rang, classes) : rang;
+}
+
 export function schoolOptions(programmes, track, preferYear) {
   const out = [];
   for (const p of programmes || []) {

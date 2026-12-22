@@ -57,23 +57,23 @@
                 "name": "Qu'est-ce que Prep'Up ?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Prep'Up regroupe des outils pour les classes préparatoires de 1ère et 2ème année (MP, PC, T, BG) : simulateur de rang prépa, places 2026, ressources prépa et chapitres concours Tunisie (historique MP, PC, T et BG, 2017–2026)."
+                  "text": "Prep'Up (Prep Up) regroupe les outils utiles aux classes préparatoires de 1ère et 2ème année (MP, PC, T, BG) : Rang & filières accessibles (rang, simulateur, onglet Notes à viser), places 2026, ressources et historique des chapitres au concours MP, PC, T et BG."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Pour quelles filières Prep'Up fonctionne-t-il ?",
+                "name": "Combien de places au concours d'ingénieur en 2026 ?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Prep'Up couvre les filières MP, PC, T (PT) et BG du concours d'ingénieur tunisien."
+                  "text": "3 238 places au total selon le JORT n°35 du 3 avril 2026 : 1 288 MP, 1 025 PC, 636 T et 289 BG. Tu peux consulter le détail par école sur la page Places ouvertes 2026."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Où trouver un simulateur de rang prépa ?",
+                "name": "Comment calculer son rang ?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Le simulateur de rang prépa Prep'Up est sur prep-upp.com/calculateur. Entre tes notes par matière avec les coefficients officiels : Prep'Up calcule ta moyenne pondérée puis estime ton rang à partir des distributions des sessions 2020, 2024 et 2025, et simule les filières accessibles."
+                  "text": "Entre tes notes sur l'outil Rang & filières accessibles. Prep'Up estime ton rang à partir des distributions réelles des sessions passées. L'onglet Notes à viser t'aide en 1ère année à fixer tes objectifs, et en 2ème année à choisir un rang cible ou une filière d'école et connaître les notes à obtenir pour l'atteindre."
                 }
               }
             ]
@@ -81,23 +81,17 @@
         ]
       }
     </script>
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <script>
-      try {
-        var t = localStorage.getItem('theme');
-        if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
+    <link rel="icon" type="image/png" href="/logo-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <noscript><style>html .reveal { opacity: 1; transform: none; }</style></noscript>
   </head>
   <body>
     <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
     <header class="site">
-      <a class="brand" href="/"><img class="brand-logo" src="/logo.png" alt="Prep'Up" />Prep<span>'Up</span></a>
+      <a class="brand" href="/"><img class="brand-logo" src="/logo-192.png" alt="Prep'Up" />Prep<span>'Up</span></a>
       <nav>
         <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">
           <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
@@ -133,7 +127,7 @@
           </div>
           <div class="float-card">
             <div class="fc-label"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-timer"/></svg> Pomodoro</div>
-            <div class="fc-value">25:00</div>
+            <div class="fc-value">60:00</div>
             <div class="fc-sub">minuteur de révision, sur Rakezly</div>
           </div>
         </div>
@@ -226,7 +220,7 @@
         <div class="about-panneaux">
           <div class="about-panneau actif" id="panneau-a-propos" role="tabpanel" aria-labelledby="tab-a-propos">
             <h2 id="about-title">Fait par un ancien prépa, <span class="grad-text">pour les prépas</span></h2>
-            <p class="about-lead">Prep'Up est pensé pour les prépas en 1ère et 2ème année (MP, PC, T, BG). Estimer ton rang, comparer les filières aux affectations passées, fixer tes notes à viser, retrouver cours et sujets par matière, ou lire l'historique des chapitres au concours MP : tout est regroupé ici.</p>
+            <p class="about-lead">Prep'Up est pensé pour les prépas en 1ère et 2ème année (MP, PC, T, BG). Estimer ton rang, comparer les filières aux affectations passées, fixer tes notes à viser, retrouver cours et sujets par matière, ou lire l'historique des chapitres au concours MP, PC, T et BG : tout est regroupé ici.</p>
             <ul class="about-outils" aria-label="Outils disponibles">
               <li><a href="/calculateur">Rang &amp; filières accessibles</a></li>
               <li><a href="/places-2026">Places 2026</a></li>
@@ -260,9 +254,9 @@
           <h2 id="faq-title">Questions fréquentes</h2>
           <dl>
           <dt>Qu'est-ce que Prep'Up ?</dt>
-          <dd>Prep'Up (Prep Up) regroupe les outils utiles aux classes préparatoires de 1ère et 2ème année (MP, PC, T, BG) : Rang &amp; filières accessibles (rang, simulateur, onglet Notes à viser), places 2026, ressources et historique des chapitres au concours MP.</dd>
+          <dd>Prep'Up (Prep Up) regroupe les outils utiles aux classes préparatoires de 1ère et 2ème année (MP, PC, T, BG) : Rang &amp; filières accessibles (rang, simulateur, onglet Notes à viser), places 2026, ressources et historique des chapitres au concours MP, PC, T et BG.</dd>
           <dt>Combien de places au concours d'ingénieur en 2026 ?</dt>
-          <dd>3 238 places au total selon le JORT n°35 du 3 avril 2026 : 1 288 MP, 1 025 PC, 636 T et 289 BG. Tu peux consulter le détail par école dans l'outil <a href="/calculateur">Rang &amp; filières accessibles</a>.</dd>
+          <dd>3 238 places au total selon le JORT n°35 du 3 avril 2026 : 1 288 MP, 1 025 PC, 636 T et 289 BG. Tu peux consulter le détail par école sur la page <a href="/places-2026">Places ouvertes 2026</a>.</dd>
           <dt>Comment calculer son rang ?</dt>
           <dd>Entre tes notes sur l'outil <a href="/calculateur">Rang &amp; filières accessibles</a>. Prep'Up estime ton rang à partir des distributions réelles des sessions passées. L'onglet Notes à viser t'aide en 1ère année à fixer tes objectifs, et en 2ème année à choisir un rang cible ou une filière d'école et connaître les notes à obtenir pour l'atteindre.</dd>
           </dl>

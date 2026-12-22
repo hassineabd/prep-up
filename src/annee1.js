@@ -13,16 +13,19 @@
 // not the concours ones) and stay editable, since an établissement may weigh its
 // year differently.
 
+import { garderLeFocus } from './lib/focus.js';
 import coefficients from './data/coefficients_1ere_annee.json' with { type: 'json' };
 import { iconEl } from './icons.js';
 import {
   PONDERATION,
+  cleAutreSemestre,
   computeAnnual,
   computeSemester,
   effectiveMoy,
   fmt,
   moyFromComponents,
   num,
+  resoudreAvecTp,
   round2,
 } from './lib/annee1-logic.js';
 
@@ -36,8 +39,8 @@ const state = {
   filiere: FILIERES[0],
   semestre: 'S1',
   target: null,
-  rows: {},          // "S1|MP|matière" -> {coef, avecTP, detail, moy, tests, ds, tp, exam}
-  otherSemMoy: null, // manually entered moyenne of the other semester (annual formula)
+  rows: {},          // "S1|MP|matière" -> {coef, avecTP, tpChoisi, detail, moy, tests, ds, tp, exam}
+  autres: {},        // "S2|MP" -> moyenne typed by hand for the annual formula
 };
 
 let elFiliere, elSem, elMoy, elMoySub, elTarget, elVerdict, elMatieres, elAnnual, elReset;
@@ -54,7 +57,11 @@ function load() {
       else state.filiere = FILIERES[0];
       if (SEMESTRES.includes(raw.semestre)) state.semestre = raw.semestre;
       if (typeof raw.target === 'number') state.target = raw.target;
-      if (typeof raw.otherSemMoy === 'number') state.otherSemMoy = raw.otherSemMoy;
+      if (raw.autres && typeof raw.autres === 'object') state.autres = raw.autres;
+      // older visits kept a single value: give it to the view it was saved from
+      else if (typeof raw.otherSemMoy === 'number') {
+        state.autres = { [cleAutreSemestre(state.semestre, state.filiere)]: raw.otherSemMoy };
+      }
     }
   } catch (e) {} // private mode / corrupted value: start fresh
 }
@@ -62,7 +69,7 @@ function save() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       rows: state.rows, filiere: state.filiere, semestre: state.semestre,
-      target: state.target, otherSemMoy: state.otherSemMoy,
+      target: state.target, autres: state.autres,
     }));
   } catch (e) {}
 }
@@ -70,12 +77,13 @@ function save() {
 function matieres() { return coefficients.filieres[state.filiere].matieres; }
 function rowKey(nom) { return `${state.semestre}|${state.filiere}|${nom}`; }
 
-// `m` is the matière definition: { nom, coef, tp?, note? }
+// `m` is the matière definition: { nom, coef, tp?, tpVariable?, note? }
 function getRow(m) {
   const k = rowKey(m.nom);
-  if (!state.rows[k]) state.rows[k] = { coef: m.coef, avecTP: Boolean(m.tp), detail: false };
+  if (!state.rows[k]) state.rows[k] = { coef: m.coef, detail: false };
   const r = state.rows[k];
   if (typeof r.coef !== 'number') r.coef = m.coef;
+  r.avecTP = resoudreAvecTp(r, m);
   return r;
 }
 
@@ -213,7 +221,7 @@ function renderMatieres(res) {
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = Boolean(r.avecTP);
-      cb.addEventListener('change', () => { r.avecTP = cb.checked; save(); render(); });
+      cb.addEventListener('change', () => { r.avecTP = cb.checked; r.tpChoisi = true; save(); render(); });
       tp.appendChild(cb);
       tp.appendChild(document.createTextNode(' avec TP'));
       foot.appendChild(tp);
@@ -265,6 +273,9 @@ function renderResult(res) {
       cls += ' good';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, objectif atteint.`;
       break;
+    case 'provisional':
+      txt = `Pour l'instant : ${round2(res.moyenne)}/20 sur les notes saisies. ${res.incompletes > 1 ? `${res.incompletes} matières sont incomplètes` : '1 matière est incomplète'}, rien n'est encore acquis.`;
+      break;
     case 'short':
       cls += ' bad';
       txt = `Toutes les matières sont remplies : ${round2(res.moyenne)}/20, il manque ${round2(state.target - res.moyenne)} point(s) pour ${fmt(state.target)}.`;
@@ -276,10 +287,14 @@ function renderResult(res) {
   elVerdict.textContent = txt;
 }
 
+function autreMoy() {
+  const v = state.autres[cleAutreSemestre(state.semestre, state.filiere)];
+  return typeof v === 'number' ? v : null;
+}
+
 // moyenne annuelle = (2 × S1 + 3 × S2) / 5
 function renderAnnual(res) {
   elAnnual.innerHTML = '';
-  const thisSem = res.moyenne;
   const otherLabel = state.semestre === 'S1' ? 'S2' : 'S1';
 
   const wrap = document.createElement('div');
@@ -302,12 +317,15 @@ function renderAnnual(res) {
   inp.min = '0'; inp.max = '20'; inp.step = '0.25';
   inp.placeholder = '-';
   inp.inputMode = 'decimal';
-  if (state.otherSemMoy != null) inp.value = state.otherSemMoy;
+  if (autreMoy() != null) inp.value = autreMoy();
   inp.addEventListener('input', () => {
     const v = num(inp.value);
-    state.otherSemMoy = (v != null && v >= 0 && v <= 20) ? v : null;
+    const key = cleAutreSemestre(state.semestre, state.filiere);
+    if (v != null && v >= 0 && v <= 20) state.autres[key] = v;
+    else delete state.autres[key];
+    inp.classList.toggle('invalid', inp.value !== '' && state.autres[key] == null);
     save();
-    renderAnnual(compute());
+    updateAnnual(compute());
   });
   row.appendChild(lbl);
   row.appendChild(inp);
@@ -315,20 +333,30 @@ function renderAnnual(res) {
 
   const out = document.createElement('div');
   out.className = 'a1-annual-out';
-  if (thisSem == null || state.otherSemMoy == null) {
-    out.textContent = `Renseigne les deux semestres pour voir ta moyenne annuelle : (2 × S1 + 3 × S2) / 5.`;
-  } else {
-    const s1 = state.semestre === 'S1' ? thisSem : state.otherSemMoy;
-    const s2 = state.semestre === 'S1' ? state.otherSemMoy : thisSem;
-    const annual = computeAnnual(s1, s2);
-    out.innerHTML = `S1 <strong>${round2(s1)}</strong> · S2 <strong>${round2(s2)}</strong> → moyenne annuelle <strong>${round2(annual)}</strong>/20`;
-  }
   wrap.appendChild(out);
   elAnnual.appendChild(wrap);
+  updateAnnual(res);
+}
+
+// Only the result line: rebuilding the field would cut off "14" after "1".
+function updateAnnual(res) {
+  const out = elAnnual.querySelector('.a1-annual-out');
+  if (!out) return;
+  const thisSem = res.moyenne;
+  const other = autreMoy();
+  if (thisSem == null || other == null) {
+    out.textContent = `Renseigne les deux semestres pour voir ta moyenne annuelle : (2 × S1 + 3 × S2) / 5.`;
+    return;
+  }
+  const s1 = state.semestre === 'S1' ? thisSem : other;
+  const s2 = state.semestre === 'S1' ? other : thisSem;
+  const annual = computeAnnual(s1, s2);
+  out.innerHTML = `S1 <strong>${round2(s1)}</strong> · S2 <strong>${round2(s2)}</strong> → moyenne annuelle <strong>${round2(annual)}</strong>/20`;
 }
 
 // full rebuild (structure changed)
-function render() {
+function render() { garderLeFocus([elFiliere, elSem, elMatieres], dessiner); }
+function dessiner() {
   renderFiliere();
   renderSem();
   const res = compute();
@@ -341,7 +369,7 @@ function render() {
 function update() {
   const res = compute();
   renderResult(res);
-  renderAnnual(res);
+  updateAnnual(res);
   // refresh only the per-matière readouts
   const outs = elMatieres.querySelectorAll('.a1-foot .a1-out');
   res.rows.forEach(({ r, moy }, i) => {
@@ -395,6 +423,7 @@ function init() {
   elTarget.addEventListener('input', () => {
     const v = num(elTarget.value);
     state.target = (v != null && v >= 0 && v <= 20) ? v : null;
+    elTarget.classList.toggle('invalid', elTarget.value !== '' && state.target == null);
     save(); update();
   });
 

@@ -12,6 +12,7 @@
 //     student pin the notes they are confident about; the remaining matières
 //     then have exactly one answer: the note they must all reach.
 
+import { garderLeFocus } from './lib/focus.js';
 import coefficients from './data/coefficients.json' with { type: 'json' };
 import rangsData from './data/rangs_2024_capacites_2025.json' with { type: 'json' };
 import distribution2025 from './data/distribution_moyennes_2025.json' with { type: 'json' };
@@ -19,7 +20,7 @@ import distribution2024 from './data/distribution_moyennes_2024.json' with { typ
 import distribution2020 from './data/distribution_moyennes_2020_simulee.json' with { type: 'json' };
 import { iconEl } from './icons.js';
 import { round2 } from './lib/rank.js';
-import { computeObjectif, schoolOptions as schoolOptionsFor } from './lib/objectif-logic.js';
+import { computeObjectif, rangAViser, schoolOptions as schoolOptionsFor } from './lib/objectif-logic.js';
 import { shortInst } from './lib/simulateur-logic.js';
 
 const FILIERES = ['MP', 'PC', 'T', 'BG'];
@@ -53,6 +54,8 @@ function q(id) { return document.getElementById(id); }
 function currentYear() { return YEARS.find((y) => y.key === state.year); }
 function currentCoefs() { return coefficients.filieres[state.filiere]; }
 
+function viser(rang) { return rangAViser(rang, state.filiere, currentYear().dist); }
+
 // The whole computation for the current state.
 function compute() {
   const { matieres, total } = currentCoefs();
@@ -67,21 +70,34 @@ function compute() {
   });
 }
 
-function renderFiliereButtons() {
+function renderFiliereButtons() { garderLeFocus([elFiliere], dessinerFilieres); }
+function dessinerFilieres() {
   elFiliere.innerHTML = '';
   for (const f of FILIERES) {
     const btn = document.createElement('button');
     btn.textContent = f;
     btn.className = f === state.filiere ? 'active' : '';
-    btn.addEventListener('click', () => {
-      state.filiere = f;
-      state.notes = {};   // matières differ per filière
-      state.school = null; // and so do the programmes open to it
-      renderFiliereButtons();
-      renderAll();
-    });
+    btn.addEventListener('click', () => choisirFiliere(f));
     elFiliere.appendChild(btn);
   }
+}
+
+function choisirFiliere(f) {
+  state.filiere = f;
+  state.notes = {};   // matières differ per filière
+  state.school = null; // and so do the programmes open to it
+  renderFiliereButtons();
+  renderAll();
+}
+
+// Follow the calculator's filière when it changed since the last visit to this
+// tab; a filière picked here stays otherwise.
+let filiereDuCalculateur = null;
+function suivreLeCalculateur() {
+  const f = window.__prepupFiliere;
+  if (!f || f === filiereDuCalculateur) return;
+  filiereDuCalculateur = f;
+  if (f !== state.filiere && FILIERES.includes(f)) choisirFiliere(f);
 }
 
 // themed dropdown, reusing the rank simulator's dropdown styles
@@ -90,7 +106,8 @@ function closeSchoolDropdown() {
   if (openDD) { openDD.classList.remove('open'); openDD = null; }
 }
 
-function renderSchoolPicker() {
+function renderSchoolPicker() { garderLeFocus([elSchoolDD], dessinerSchoolPicker); }
+function dessinerSchoolPicker() {
   if (!elSchoolDD) return;
   const opts = schoolOptions();
   elSchoolDD.innerHTML = '';
@@ -135,8 +152,8 @@ function renderSchoolPicker() {
       e.stopPropagation();
       closeSchoolDropdown();
       state.school = o;
-      state.targetRank = o.rang;
-      if (elRankInput) elRankInput.value = o.rang;
+      state.targetRank = viser(o.rang);
+      if (elRankInput) elRankInput.value = state.targetRank;
       renderAll();
     });
     panel.appendChild(opt);
@@ -160,7 +177,8 @@ function renderSchoolPicker() {
   }
 }
 
-function renderYearButtons() {
+function renderYearButtons() { garderLeFocus([elYear], dessinerAnnees); }
+function dessinerAnnees() {
   elYear.innerHTML = '';
   for (const y of YEARS) {
     const btn = document.createElement('button');
@@ -172,8 +190,8 @@ function renderYearButtons() {
       if (state.school) {
         const again = schoolOptions().find((o) => o.key === state.school.key);
         state.school = again || null;
-        state.targetRank = again ? again.rang : state.targetRank;
-        if (again && elRankInput) elRankInput.value = again.rang;
+        state.targetRank = again ? viser(again.rang) : state.targetRank;
+        if (again && elRankInput) elRankInput.value = state.targetRank;
       }
       renderYearButtons();
       renderAll();
@@ -188,6 +206,40 @@ function fmtNote(n) {
   return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
 }
 
+// The "il te faut" readout of one matière. Kept apart from renderMatieres so a
+// keystroke can refresh it without rebuilding the field being typed into.
+function renderNeed(need, nom, res) {
+  const note = state.notes[nom];
+  const filled = typeof note === 'number' && !isNaN(note);
+  need.className = 'obj-need';
+  need.textContent = '';
+
+  if (!res || !('rows' in res)) return; // no target / no data / rang out of range
+  if (filled) {
+    need.textContent = 'saisi';
+    need.classList.add('is-set');
+  } else if (res.status === 'unreachable') {
+    need.textContent = '> 20';
+    need.classList.add('is-bad');
+  } else if (res.status === 'already-there') {
+    need.textContent = 'libre';
+    need.classList.add('is-good');
+  } else if (typeof res.needed === 'number') {
+    need.textContent = `il te faut ${fmtNote(res.needed)}`;
+    need.classList.add(res.needed > 16 ? 'is-hard' : 'is-need');
+  }
+}
+
+// A note changed: the fields stay as they are, only the readouts move.
+// Rebuilding them here would drop the "9." of "9.75" halfway through typing.
+function refreshReadouts() {
+  const res = compute();
+  renderResult(res);
+  elMatieres.querySelectorAll('.obj-row').forEach((row) => {
+    renderNeed(row.querySelector('.obj-need'), row.dataset.matiere, res);
+  });
+}
+
 function renderMatieres(res) {
   elMatieres.innerHTML = '';
   const { matieres } = currentCoefs();
@@ -195,6 +247,7 @@ function renderMatieres(res) {
   for (const [nom, coef] of Object.entries(matieres)) {
     const row = document.createElement('div');
     row.className = 'matiere-row obj-row';
+    row.dataset.matiere = nom;
 
     const label = document.createElement('label');
     label.textContent = nom;
@@ -205,25 +258,7 @@ function renderMatieres(res) {
     coefSpan.textContent = `coef ${coef}`;
 
     const need = document.createElement('span');
-    need.className = 'obj-need';
-    const note = state.notes[nom];
-    const filled = typeof note === 'number' && !isNaN(note);
-
-    if (!res || !('rows' in res)) { // no target / no data / rang out of range
-      need.textContent = '';
-    } else if (filled) {
-      need.textContent = 'saisi';
-      need.classList.add('is-set');
-    } else if (res.status === 'unreachable') {
-      need.textContent = '> 20';
-      need.classList.add('is-bad');
-    } else if (res.status === 'already-there') {
-      need.textContent = 'libre';
-      need.classList.add('is-good');
-    } else if (typeof res.needed === 'number') {
-      need.textContent = `il te faut ${fmtNote(res.needed)}`;
-      need.classList.add(res.needed > 16 ? 'is-hard' : 'is-need');
-    }
+    renderNeed(need, nom, res);
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -233,7 +268,7 @@ function renderMatieres(res) {
     input.step = '0.25';
     input.placeholder = '-';
     input.inputMode = 'decimal';
-    if (filled) input.value = note;
+    if (typeof state.notes[nom] === 'number') input.value = state.notes[nom];
     input.addEventListener('input', () => {
       const val = parseFloat(input.value);
       if (input.value === '') {
@@ -246,7 +281,7 @@ function renderMatieres(res) {
         input.classList.remove('invalid');
         state.notes[nom] = val;
       }
-      renderAll({ keepFocus: input.id });
+      refreshReadouts();
     });
 
     row.appendChild(label);
@@ -318,20 +353,11 @@ function renderResult(res) {
   elVerdict.textContent = txt;
 }
 
-function renderAll(opts = {}) {
+function renderAll() {
   const res = compute();
   renderResult(res);
   renderSchoolPicker();
   renderMatieres(res);
-  if (opts.keepFocus) {
-    const el = document.getElementById(opts.keepFocus);
-    if (el) {
-      const v = el.value;
-      el.focus();
-      // keep the caret at the end after the re-render
-      try { el.setSelectionRange(v.length, v.length); } catch (e) {}
-    }
-  }
 }
 
 function init() {
@@ -349,12 +375,18 @@ function init() {
   if (!elFiliere || !elMatieres) return;
 
   document.addEventListener('click', closeSchoolDropdown);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !openDD) return;
+    const bouton = openDD.querySelector('.sim-dd-btn');
+    closeSchoolDropdown();
+    bouton?.focus();
+  });
 
   elRankInput.addEventListener('input', () => {
     const v = parseInt(elRankInput.value, 10);
     state.targetRank = (!isNaN(v) && v > 0) ? v : null;
     // a hand-typed rang is no longer "the school's" rang
-    if (state.school && state.school.rang !== state.targetRank) state.school = null;
+    if (state.school && viser(state.school.rang) !== state.targetRank) state.school = null;
     renderAll();
   });
 
@@ -363,13 +395,14 @@ function init() {
     renderAll();
   });
 
-  // start on the filière the student picked in the score tab, if any
-  const info = window.__prepupRank;
-  if (info && info.filiere && FILIERES.includes(info.filiere)) state.filiere = info.filiere;
-
   renderFiliereButtons();
   renderYearButtons();
   renderAll();
+
+  // start on the filière of the score tab, and follow it when it changes there
+  suivreLeCalculateur();
+  document.querySelector('#calc-tabs button[data-tab="objectif"]')
+    ?.addEventListener('click', suivreLeCalculateur);
 }
 
 init();

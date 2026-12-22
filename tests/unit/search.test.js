@@ -16,3 +16,12 @@ describe('normalizeText', () => {
     expect(normalizeText(undefined)).toBe('');
   });
 });
+
+describe('recherche sans apostrophe ni ligature', () => {
+  it('trouve SUP’COM, ENET’Com et œuvre comme on les tape', () => {
+    expect(normalizeText("SUP'COM")).toContain(normalizeText('supcom'));
+    expect(normalizeText('Enet’Com Sfax')).toContain(normalizeText('enetcom'));
+    expect(normalizeText('Chef-d’œuvre')).toContain(normalizeText('oeuvre'));
+    expect(normalizeText('Œuvre au programme')).toContain(normalizeText('œuvre'));
+  });
+});
