@@ -1,6 +1,6 @@
 /** Resources browser: favorites, recents, search. */
 
-import { normalizeText } from '../search.js';
+import { matchesAllWords } from '../search.js';
 
 export const RECENT_MAX = 15;
 
@@ -20,13 +20,7 @@ export function snapshot(item, ctx) {
 }
 
 export function matchesSearchItem(item, matiere, query) {
-  const q = normalizeText(String(query || '').trim());
-  if (!q) return true;
-  return (
-    normalizeText(item.titre).includes(q)
-    || normalizeText(item.type || '').includes(q)
-    || normalizeText(matiere).includes(q)
-  );
+  return matchesAllWords(query, item.titre, item.type, matiere);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { garderLeFocus } from './lib/focus.js';
 import data from './data/places2026.json' with { type: 'json' };
-import { normalizeText } from './search.js';
+import { matchesAllWords } from './search.js';
 
 // Places ouvertes session 2026 (JORT n°35 du 3 avril 2026).
 // Pour mettre à jour : édite src/data/places2026.json
@@ -54,9 +54,7 @@ function specTotal(s) {
 }
 
 function matches(ecole, s) {
-  const q = normalizeText(state.search.trim());
-  if (!q) return true;
-  return normalizeText(ecole.nom).includes(q) || normalizeText(s.nom).includes(q);
+  return matchesAllWords(state.search, ecole.nom, s.nom);
 }
 
 function renderList() {

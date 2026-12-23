@@ -117,6 +117,8 @@ function renderMatieres() {
     input.step = '0.25';
     input.placeholder = '-';
     input.inputMode = 'decimal';
+    input.id = `note-${matieresEl.childElementCount}`;
+    label.htmlFor = input.id; // tapping the subject puts the cursor in its field
     input.addEventListener('input', () => {
       const val = parseFloat(input.value);
       if (input.value === '') {
